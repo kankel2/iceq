@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ICEQ 벤치 리플레이</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0A1722">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ICEQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--bg:#0A1722;--panel:#132634;--raised:#1D3545;--active:#1D4964;--line:#2C4759;--ink:#F4FAFD;--muted:#A9C0CE;--ice:#68BDDF;--onice:#06202E;--blue:#1A73AC;--red:#C8232C;--wait:#FFD27A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior:none}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--raised);font-weight:700;white-space:nowrap}
+.btn svg{flex:none}
+.btn:disabled,.mark:disabled{opacity:.38;cursor:default}
+.btn.p{background:var(--panel)}.btn.blue{background:var(--blue);color:#fff}.btn.ice{background:var(--ice);color:var(--onice)}.btn.white{background:var(--ink);color:var(--bg)}.btn.red{background:var(--red);color:#fff}
+.btn.on{background:var(--ice);color:var(--onice)}
+.view{min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.muted{color:var(--muted)}.small{font-size:15px}
+.chip{padding:5px 13px;border-radius:9px;font-weight:800;font-size:19px;white-space:nowrap}
+input[type=text],input[type=url],input[type=date],select{width:100%;height:54px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:17px}
+label.f{display:grid;gap:6px;font-weight:700}
+/* 홈 */
+#home .in{max-width:1120px;margin:auto;display:grid;gap:22px}
+#home header{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel)}
+.tabs button{flex:1 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;font-weight:700;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{display:flex;align-items:stretch;border-radius:18px;background:var(--panel);overflow:hidden}
+.card>.go{flex:1;display:grid;gap:6px;align-content:center;padding:16px 6px 16px 18px;border:0;background:none;text-align:left;min-height:104px}
+.card b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.card .more{width:54px;border:0;background:none;display:grid;place-items:center;color:var(--muted)}
+.mini{width:132px;flex:none;align-self:center;margin-left:14px;border-radius:12px}
+.empty{padding:44px 20px;border-radius:18px;background:var(--panel);text-align:center;display:grid;gap:14px;justify-items:center}
+/* 경기 */
+#bench{height:100dvh;display:flex;flex-direction:column;gap:12px}
+.top{height:46px;flex:none}.top .btn{min-height:46px}
+.top .name{font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ice);white-space:nowrap}
+#status::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor}
+#status.late{color:var(--wait)}
+.main{flex:1;min-height:0;display:flex;gap:14px}
+.left{flex:1;display:flex;flex-direction:column;gap:12px}
+.screen{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.frame{position:relative;width:min(100cqw,calc(100cqh*var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778);border-radius:12px;overflow:hidden;background:#000}
+.frame iframe,.frame #player{width:100%;height:100%;border:0;display:block}
+.ctl{display:flex;gap:10px;flex:none}.ctl .btn{flex:1;min-height:58px;font-size:18px;padding:0 8px}
+.frame video{width:100%;height:100%;display:block;object-fit:fill;background:#000}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ink #ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+#scrub{display:flex;align-items:center;gap:12px;flex:none;height:34px}#scrub input{flex:1;height:34px;accent-color:var(--ice);margin:0}#scrub .btn{min-height:34px;font-size:15px;border-radius:10px}
+.ink #side,.ink .top,.ink #marks,.ink #ctl,.ink #rctl,.ink #scrub{display:none!important}
+#inkbar{display:flex;gap:10px;flex:none;align-items:center}#inkbar .scr{flex:1;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:3px}#inkbar .scr>*,#inkbar>.btn{flex:none}#inkbar .scr>.sp{flex:1 0 0}#inkbar .btn{padding:0 12px}#inkbar .btn{min-height:54px}@media(max-aspect-ratio:1/1){#inkbar .scr{flex-wrap:wrap}.file #marks{height:auto}}#inkbar .tabs button{min-height:46px}
+.hint{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--active);font-size:15.5px}
+#side{width:300px;flex:none;display:flex;flex-direction:column;gap:9px}
+#clips{flex:1;min-height:0;overflow-y:auto;display:grid;gap:9px;align-content:start;overscroll-behavior:contain}
+.clip{display:flex;align-items:center;border-radius:12px;background:var(--panel)}
+.clip.on{background:var(--active)}
+.clip .go{flex:1;display:flex;align-items:center;gap:10px;min-height:60px;padding:0 0 0 12px;border:0;background:none;text-align:left}
+.clip .go:disabled{cursor:default}
+.clip i{width:12px;height:12px;border-radius:50%;flex:none}
+.clip b{display:block;font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip small{font-size:14.5px;color:var(--muted);white-space:nowrap}.clip small.w{color:var(--wait)}
+.ib{width:42px;height:56px;border:0;background:none;display:grid;place-items:center;color:var(--muted);flex:none}.ib.on{color:var(--ice)}
+#marks{display:flex;gap:12px;flex:none;height:clamp(92px,calc(100dvh - (100vw - 342px)*.5625 - 172px),190px)}
+.file #marks{height:clamp(84px,calc(100dvh - (100vw - 342px)*.5625 - 218px),190px)}.big.file #marks{height:60px}
+.mark{flex:1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:clamp(20px,2.8vw,34px);line-height:1.15;padding:0 6px;touch-action:manipulation}
+.mark small{font-size:15px;font-weight:600}
+.mark:active{filter:brightness(1.15)}
+.big #side,.big .top,.review #side,.review .top:not(#rtop){display:none}
+.big #marks{height:60px}.big .mark small{display:none}.big .mark{border-radius:14px;font-size:22px}
+.review #marks,.review #ctl,.measure #marks{display:none}
+#rctl .btn{min-height:80px;font-size:21px}#rctl .next{flex:1.8;font-size:24px}
+#dots{display:flex;gap:6px}#dots i{width:22px;height:8px;border-radius:4px;background:var(--line)}#dots i.a{background:var(--ice)}#dots i.c{width:44px}
+#mbar .btn{min-height:96px;font-size:clamp(18px,2.4vw,27px);white-space:normal}
+#msg{padding:10px 14px;border-radius:12px;background:var(--wait);color:#2A1800;font-weight:700}
+/* 작전판 */
+#board{height:100dvh;display:flex;flex-direction:column;gap:10px}
+#board .bar{display:flex;gap:10px;flex:none;align-items:center;overflow-x:auto;scrollbar-width:none}
+#board .bar::-webkit-scrollbar{display:none}
+#board .bar>*{flex:none}#board .bar>.sp{flex:1 0 0}
+#btopb{overflow:visible!important}#btopb .scr{flex:1 1 0!important;display:flex;gap:10px;align-items:center;overflow-x:auto;scrollbar-width:none}#btopb .scr>*{flex:none}#btopb .scr::-webkit-scrollbar{display:none}
+#board .btn{min-height:50px}
+#board select{width:150px;height:50px;border:0;background:var(--panel);font-weight:700;padding:0 10px}
+#board select.on{background:var(--ink);color:var(--bg)}
+#board .tabs button{min-height:42px;padding:0 12px}
+.rink{flex:1;min-height:0;container-type:size;display:grid;place-items:center;position:relative}
+#rink{width:min(100cqw,200cqh);aspect-ratio:2;touch-action:none;display:block}
+#bnote{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:var(--wait);color:#2A1800;font-weight:700;pointer-events:none;width:max-content;max-width:90%}
+.mv{min-height:50px;padding:0 14px;border:0;border-radius:12px;background:var(--raised);font-weight:700;font-size:16px;white-space:nowrap}.mv.on{background:var(--active)}
+.pen{width:50px;height:50px;border:3px solid transparent;border-radius:14px;background:var(--panel);display:grid;place-items:center}.pen i{width:28px;height:28px;border-radius:50%;border:2px solid #ffffffb0}.pen[aria-pressed=true]{border-color:var(--ice);background:var(--active)}
+/* 창 */
+dialog{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#04101ac0}
+dialog form,dialog .g{display:grid;gap:14px}
+dialog h2{font-size:23px;line-height:1.25}
+.val{display:flex;align-items:center;gap:10px}.val>div{flex:1}.val .btn{width:54px;padding:0;font-size:24px}.val output{width:66px;text-align:center;font-weight:800;font-size:22px}
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.names input{border:0;text-align:center;font-weight:800}
+.list{display:grid;gap:8px}.pick{display:flex;align-items:center;gap:10px;border-radius:14px;background:var(--bg)}.pick .go{flex:1;min-height:58px;padding:6px 14px;border:0;background:none;text-align:left}
+.opt{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:14px;background:var(--bg);font-weight:700}.opt input{width:22px;height:22px;accent-color:var(--ice)}
+#toast{position:fixed;z-index:9;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:48px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;white-space:nowrap;max-width:94vw}
+#toast.low{top:auto;bottom:max(20px,env(safe-area-inset-bottom))}
+#toast button{border:0;background:none;color:var(--blue);font-weight:800;min-height:44px}
+@media(max-width:1120px){#side{width:260px}.top .opt2 span{display:none}}
+@media(max-aspect-ratio:1/1){
+#bench{height:auto;min-height:100dvh}.main{flex-direction:column;flex:none}.screen{container-type:inline-size;aspect-ratio:16/9;flex:none}.frame{width:100%}
+#side{width:100%}#clips{overflow:visible}.ctl{flex-wrap:wrap}.ctl .btn{flex:1 1 28%}#marks,.big #marks{height:auto;display:grid;grid-template-columns:1fr 1fr;order:-1}.mark{min-height:84px}#marks{position:sticky;bottom:0;background:var(--bg);padding-block:10px}.top{height:auto;flex-wrap:wrap}.main{order:-2}.top{order:-3}
+.rink{flex:none;container-type:inline-size;aspect-ratio:2}#rink{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home" class="view"><div class="in">
+<header><span id="logo1"></span><span class="sp"></span><button class="btn p" data-a="backup">백업</button><button class="btn p" data-a="setup">설정</button></header>
+<div class="row" style="flex-wrap:wrap"><div class="tabs" id="htabs"><button data-a="tab" data-v="games" aria-pressed="true">경기</button><button data-a="tab" data-v="plays" aria-pressed="false">작전 보관함</button></div><span class="sp"></span><button class="btn p" data-a="freeboard">작전판 열기</button><button class="btn ice" data-a="newgame">새 경기</button></div>
+<div id="hlist"></div></div></div>
+<div id="bench" class="view" hidden>
+<div class="top row" id="btop"><button class="btn p" data-a="home" aria-label="경기 목록"></button><span id="logo2"></span><span class="name" id="gname"></span><span id="status">연결 중</span><span class="sp"></span><button class="btn p opt2" data-a="video" data-i="open" id="vbtn">영상 파일</button><button class="btn p opt2" data-a="big" data-i="big">크게 보기</button><button class="btn p" data-a="openboard" data-i="board"><span class="bt">작전판</span></button><button class="btn p opt2" data-a="setup" data-i="set">설정</button></div>
+<div class="top row" id="rtop" hidden><span id="logo3"></span><h1 id="rnum" style="font-size:25px"></h1><span id="rchip" class="chip"></span><span id="rtime" class="muted"></span><span id="dots"></span><span class="sp"></span><button class="btn p" data-a="endreview" data-i="x">끝내기</button></div>
+<div class="main"><div class="left"><div class="screen"><div class="frame" id="frame"></div></div><div id="msg" hidden></div><div id="scrub" hidden><input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="영상 위치"><span id="ttime" class="small"></span><button class="btn p" data-a="mute" id="mute">소리 끄기</button></div>
+<div class="ctl" id="ctl"><button class="btn" data-a="back" data-v="20" data-i="back">20초</button><button class="btn" data-a="back" data-v="10" data-i="back">10초</button><button class="btn pp" data-a="toggle">정지</button><button class="btn sl" data-a="slow">슬로 0.5x</button><button class="btn blue" id="golive" data-a="live" data-i="live">라이브로</button><button class="btn ice fileonly" data-a="ink" data-i="pen" hidden>그리기</button><button class="btn bigonly" data-a="openboard" data-i="board"><span class="bt">작전판</span></button><button class="btn bigonly" data-a="small">목록 보기</button></div></div>
+<div id="side"><div class="row"><h2 style="font-size:20px">표시한 장면</h2><span class="sp"></span><button class="btn" style="background:none;min-height:40px;padding:0 4px;font-weight:400;font-size:15px;color:var(--muted)" data-a="clearclips">전체 삭제</button></div><div id="clips"></div><button class="btn white" id="rev" style="min-height:58px;font-size:20px" data-a="review"></button></div></div>
+<div id="marks"></div>
+<div class="ctl" id="mbar" hidden><button class="btn ice" data-a="measuretap" id="mtap" style="flex:5"></button><button class="btn" data-a="measurecancel">취소</button></div>
+<div id="inkbar" hidden></div>
+<div class="ctl" id="rctl" hidden><button class="btn" data-a="rgo" data-v="-1" data-i="prev">이전</button><button class="btn pp" data-a="toggle">정지</button><button class="btn sl" data-a="slow">슬로 0.5x</button><button class="btn" data-a="openboard" data-i="board"><span class="bt">작전판</span></button><button class="btn ice fileonly" data-a="ink" data-i="pen" hidden>그리기</button><button class="btn blue next" data-a="rgo" data-v="1" data-i="next" data-after="1">다음 장면</button></div>
+</div>
+<div id="board" class="view" hidden>
+<div class="bar" id="btopb"><div class="scr"><span id="logo4"></span><span id="bchip" class="chip" hidden></span><select id="fo" aria-label="페이스오프 선택"></select><div class="tabs" id="sits"></div></div><button class="btn p" data-a="loadplay" data-i="open">불러오기</button><button class="btn ice" data-a="saveplay" data-i="save">작전 저장</button><button class="btn blue" data-a="closeboard">닫기</button></div>
+<div class="rink"><canvas id="rink" role="img" aria-label="하키 링크 작전판"></canvas><div id="bnote" role="status" hidden></div></div>
+<div class="bar" id="tools"></div><div class="bar" id="plays"></div></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json,application/json" hidden aria-label="백업 파일"><input type="file" id="vfile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden aria-label="영상 파일">
+<script>
+// ---------- 움직임 계산 (아이패드 앱과 같은 코드) ----------
+// 링크 좌표는 미터(가로 60, 세로 30). 같은 단계의 움직임은 함께 출발해 함께 도착합니다.
+function simulate(json) {
+  var input = JSON.parse(json), FPS = 30, DT = 1 / FPS;
+  var SKATE = 7, PASS = 15, SHOT = 25, AUTO = 7;
+  var T = input.tokens, M = input.moves, byId = {};
+  T.forEach(function (t, i) { byId[t.id] = i; });
+  var P = T.map(function (t) { return { x: t.x, y: t.y }; });
+  var V = T.map(function () { return { x: 0, y: 0 }; });
+  var puck = T.findIndex(function (t) { return t.team === 'puck'; });
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function unit(a, b) { var d = dist(a, b) || 1; return { x: (b.x - a.x) / d, y: (b.y - a.y) / d }; }
+  // 팀이 공격하는 방향(+1 오른쪽)과 지키는 골대
+  function dirOf(team) { return (team === 'home' ? 1 : -1) * (input.flipped ? -1 : 1); }
+  function ownNet(team) { return { x: dirOf(team) > 0 ? 4 : 56, y: 15 }; }
+  function isSkater(i) { return T[i].team !== 'puck' && T[i].label !== 'G'; }
+  function teamOf(name) { return T.map(function (_, i) { return i; }).filter(function (i) { return T[i].team === name && isSkater(i); }); }
+
+  function makePath(start, pts) {
+    var list = [{ x: start.x, y: start.y }];
+    pts.forEach(function (p) {
+      var q = { x: clamp(p[0], 1, 59), y: clamp(p[1], 1, 29) };
+      if (dist(list[list.length - 1], q) > 0.01) list.push(q);
+    });
+    var cum = [0];
+    for (var i = 1; i < list.length; i++) cum.push(cum[i - 1] + dist(list[i - 1], list[i]));
+    return { pts: list, cum: cum, len: cum[cum.length - 1] };
+  }
+  function at(path, s) {
+    s = clamp(s, 0, path.len);
+    for (var i = 1; i < path.pts.length; i++) {
+      if (s <= path.cum[i]) {
+        var a = path.pts[i - 1], b = path.pts[i], k = (s - path.cum[i - 1]) / (path.cum[i] - path.cum[i - 1]);
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      }
+    }
+    var e = path.pts[path.pts.length - 1];
+    return { x: e.x, y: e.y };
+  }
+
+  // 퍽을 가진 선수
+  var owner = -1, hold = { x: 0, y: 0 };
+  if (puck >= 0) {
+    var best = 2.6;
+    T.forEach(function (t, i) {
+      if (t.team !== 'puck' && dist(P[i], P[puck]) < best - 0.001) { best = dist(P[i], P[puck]); owner = i; }
+    });
+    // 페이스오프: 이긴 팀에서 퍽과 가장 가까운 선수가 퍽을 가집니다.
+    if (input.winner) {
+      best = 2.6;
+      T.forEach(function (t, i) {
+        if (t.team === input.winner && dist(P[i], P[puck]) < best) { best = dist(P[i], P[puck]); owner = i; }
+      });
+    }
+    if (owner >= 0) hold = { x: P[puck].x - P[owner].x, y: P[puck].y - P[owner].y };
+  }
+
+  var opp = teamOf('away'), us = teamOf('home');
+  var oppAttacks = input.auto && owner >= 0 && T[owner].team === 'away' && opp.length > 1;
+  var steps = M.reduce(function (n, m) { return Math.max(n, m.step); }, 0);
+  if (oppAttacks) steps = Math.max(steps, 4);
+
+  // 상대 수비: 포지션별 역할
+  //  D  - 퍽보다 뒤(골대 쪽)에서 물러나며 골대 앞을 지키고, 골대로 접근하는 선수를 막음
+  //  윙 - 포인트 쪽을 맡고, 퍽이 높은 곳에 있으면 압박
+  //  C  - 슬롯을 지키고, 퍽이 낮은 곳에 있으면 압박
+  var BLUE = 18.86, HOUSE = 9;
+  var net = ownNet('away'), out = dirOf('away');
+  function depth(p) { return (p.x - net.x) * out; }          // 골라인에서 떨어진 거리
+  function spot(d, y) { return { x: net.x + out * d, y: y }; }
+  function byY(list) { return list.sort(function (a, b) { return P[a].y - P[b].y; }); }
+  var backs = opp.filter(function (i) { return T[i].label.indexOf('D') >= 0; }).slice(0, 2);
+  if (!backs.length) backs = opp.slice().sort(function (a, b) { return depth(P[a]) - depth(P[b]); }).slice(0, opp.length > 2 ? 2 : 1);
+  var fwds = byY(opp.filter(function (i) { return backs.indexOf(i) < 0; })), role = {}, guard = {};
+  byY(backs).forEach(function (i, n) { role[i] = { job: 'D', side: backs.length < 2 ? 0 : (n ? 1 : -1) }; });
+  var center = -1;
+  if (fwds.length !== 2) {
+    fwds.forEach(function (i) { if (center < 0 && T[i].label === 'C') center = i; });
+    if (center < 0 && fwds.length) center = fwds[Math.floor(fwds.length / 2)];
+  }
+  fwds.filter(function (i) { return i !== center; }).forEach(function (i, n) {
+    role[i] = n < 2 ? { job: 'W', side: n ? 1 : -1 } : { job: 'W', side: 0 };
+  });
+  if (center >= 0) role[center] = { job: 'C', side: 0 };
+
+  // 매 순간 누가 누구를 막고, 누가 퍽을 압박할지 정합니다.
+  var presser = -1;
+  function readPlay() {
+    var pk = P[puck], pd = depth(pk);
+    backs.forEach(function (i) {
+      var g = guard[i];
+      if (g !== undefined && (dist(P[g], net) > HOUSE + 2 || depth(P[g]) < -1)) delete guard[i];
+    });
+    var threats = us.filter(function (a) { return dist(P[a], net) < HOUSE && depth(P[a]) > -1; });
+    threats.sort(function (a, b) { return (a === owner ? -9 : 0) + dist(P[a], net) - (b === owner ? -9 : 0) - dist(P[b], net); });
+    // 퍽을 가진 선수가 골대로 오는데 아무도 막지 않으면 가까운 D가 맡습니다.
+    threats.forEach(function (a) {
+      if (backs.some(function (i) { return guard[i] === a; })) return;
+      var open = backs.filter(function (i) { return guard[i] === undefined; });
+      if (!open.length && a === owner) open = backs.slice();
+      open.sort(function (p, q) { return dist(P[p], P[a]) - dist(P[q], P[a]); });
+      if (open.length) guard[open[0]] = a;
+    });
+    var covered = owner >= 0 && backs.some(function (i) { return guard[i] === owner; });
+    var pool = fwds.filter(function (i) {
+      if (pd > BLUE || fwds.length < 3) return true;
+      return pd < 11 ? role[i].job === 'C' : role[i].job === 'W';
+    });
+    pool.sort(function (a, b) { return dist(P[a], pk) - (a === presser ? 1.5 : 0) - dist(P[b], pk) + (b === presser ? 1.5 : 0); });
+    presser = covered || !pool.length || (fwds.length < 3 && pd < 8) ? -1 : pool[0];
+  }
+  function defendTarget(i) {
+    var pk = P[puck], pd = depth(pk), r = role[i], lean = (pk.y - 15), u;
+    if (r.job === 'D') {
+      var a = guard[i];
+      if (a !== undefined) {
+        u = unit(P[a], net);
+        var near = dist(P[a], net), gap = a === owner ? clamp(near - 3, 1.5, 2.8) : 2.8;
+        if (a !== owner && near < 6.5) {
+          // 골대 바로 앞 선수는 골리를 가리지 않게 퍽 쪽 옆에서 막습니다.
+          var w = unit(P[a], pk), v = { x: u.x * 0.5 + w.x * 0.6, y: u.y * 0.5 + w.y }, m = Math.hypot(v.x, v.y);
+          if (m > 0.2) u = { x: v.x / m, y: v.y / m };
+        }
+        return { x: P[a].x + u.x * gap, y: P[a].y + u.y * gap };
+      }
+      // 밖에서 들어올 때: 퍽보다 7m 뒤에서 간격을 유지하며 물러남
+      if (pd > BLUE) return spot(clamp(pd - 7, 5, 21), 15 + r.side * 4 + lean * 0.3);
+      return spot(clamp(pd * 0.35, 3, 6), 15 + r.side * 2.8 + lean * 0.15);
+    }
+    if (i === presser) {
+      u = unit(pk, net);
+      return { x: pk.x + u.x * 2.4, y: pk.y + u.y * 2.4 };
+    }
+    if (pd > BLUE) return spot(clamp(pd - 3, 9, 26), 15 + r.side * 7 + lean * 0.2);
+    if (r.job === 'C') return spot(7.5, 15 + lean * 0.35);
+    var strong = r.side * lean > 0;
+    return spot(strong ? 13.5 : 10.5, 15 + r.side * (strong ? 6.5 : 4) + lean * 0.15);
+  }
+  function goalieTarget(i) {
+    var mine = ownNet(T[i].team), u = unit(mine, P[puck]), front = dirOf(T[i].team);
+    return { x: mine.x + front * Math.max(0.6, Math.abs(u.x) * 1.6), y: mine.y + u.y * 1.2 };
+  }
+
+  // 상대 공격: 공격 지역 밖이면 자리로 진입, 안이면 돌며 패스
+  var slots = [[40, 9], [40, 21], [50, 5.5], [50, 24.5], [46.5, 15], [50.5, 15]].map(function (s) {
+    return dirOf('away') > 0 ? { x: s[0], y: s[1] } : { x: 60 - s[0], y: 30 - s[1] };
+  });
+  function inZone(p) { return dirOf('away') > 0 ? p.x > 37.5 : p.x < 22.5; }
+  var base = {}, got = {}, lastPasser = -1;
+  if (oppAttacks) {
+    var all = inZone(P[owner]) && !input.winner, points = slots.slice(0, 2), deep = slots.slice(2);
+    opp.forEach(function (i) {
+      var left = T[i].label.indexOf('D') >= 0 && points.length ? points : (deep.length ? deep : points);
+      if (all) { base[i] = { x: P[i].x, y: P[i].y }; return; }
+      left.sort(function (a, b) { return dist(a, P[i]) + Math.abs(a.y - P[i].y) - dist(b, P[i]) - Math.abs(b.y - P[i].y); });
+      base[i] = left.shift() || P[i];
+    });
+  }
+  function pickReceiver() {
+    var top = -1, score = -1;
+    opp.forEach(function (i) {
+      if (i === owner || i === lastPasser) return;
+      var open = 99;
+      us.forEach(function (u) {
+        for (var k = 0.2; k <= 1.001; k += 0.2) {
+          open = Math.min(open, Math.hypot(P[owner].x + (base[i].x - P[owner].x) * k - P[u].x, P[owner].y + (base[i].y - P[owner].y) * k - P[u].y));
+        }
+      });
+      open = Math.min(open, 2.5) - (got[i] || 0) * 1.2 - dist(P[owner], base[i]) * 0.03;
+      if (open > score) { score = open; top = i; }
+    });
+    if (top >= 0) got[top] = (got[top] || 0) + 1;
+    return top;
+  }
+
+  function steer(i, target, max) {
+    target = { x: clamp(target.x, 1.5, 58.5), y: clamp(target.y, 1.5, 28.5) };
+    var dx = target.x - P[i].x, dy = target.y - P[i].y, d = Math.hypot(dx, dy) || 1;
+    var want = Math.min(max, d * 2.5), ease = Math.min(1, DT * 6);
+    V[i].x += (dx / d * want - V[i].x) * ease;
+    V[i].y += (dy / d * want - V[i].y) * ease;
+    P[i].x += V[i].x * DT;
+    P[i].y += V[i].y * DT;
+  }
+
+  var frames = [], starts = [], owners = [], paths = {};
+  function snap() {
+    var f = [];
+    P.forEach(function (p) { f.push(Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100); });
+    frames.push(f);
+  }
+  function mark0() { starts.push(frames.length - 1); owners.push(owner >= 0 ? T[owner].id : null); }
+  snap(); mark0();
+
+  for (var step = 1; step <= steps; step++) {
+    var mine = M.filter(function (m) { return m.step === step && byId[m.tokenID] !== undefined; });
+    var run = {}, shotOrPass = null, duration = 0.6;
+    mine.forEach(function (m) {
+      var i = byId[m.tokenID];
+      if (m.kind === 'pass' || m.kind === 'shot') { shotOrPass = m; return; }
+      run[i] = { move: m, path: makePath(P[i], m.points) };
+      paths[m.id] = run[i].path.pts.map(function (p) { return [p.x, p.y]; });
+      duration = Math.max(duration, run[i].path.len / SKATE);
+    });
+
+    // 이번 단계의 퍽 이동
+    var fly = null;
+    if (shotOrPass && puck >= 0) {
+      var from = byId[shotOrPass.tokenID], end = shotOrPass.points[shotOrPass.points.length - 1];
+      var rec = shotOrPass.kind === 'pass' && shotOrPass.receiverID ? byId[shotOrPass.receiverID] : undefined;
+      fly = { move: shotOrPass, from: from, to: rec === undefined ? -1 : rec, end: { x: end[0], y: end[1] }, speed: shotOrPass.kind === 'shot' ? SHOT : PASS };
+    } else if (oppAttacks && owner >= 0 && T[owner].team === 'away') {
+      duration = Math.max(duration, 2.2);
+      if (inZone(P[owner])) {
+        var r = pickReceiver();
+        if (r >= 0) fly = { move: null, from: owner, to: r, end: { x: base[r].x, y: base[r].y }, speed: PASS };
+      } else {
+        duration = Math.max(duration, dist(P[owner], base[owner]) / AUTO + 0.6);
+      }
+    }
+    if (fly) {
+      var dest = fly.to >= 0 ? (run[fly.to] ? at(run[fly.to].path, 1e9) : (fly.move ? P[fly.to] : base[fly.to])) : fly.end;
+      var begin = run[fly.from] ? at(run[fly.from].path, 1e9) : P[fly.from];
+      fly.time = Math.max(0.3, dist(begin, dest) / fly.speed);
+      duration = Math.max(duration, fly.time);
+      fly.release = duration - fly.time;
+      if (!fly.move) fly.release = Math.min(fly.release, duration * 0.45);
+      fly.state = 0;
+    }
+
+    var n = Math.max(1, Math.round(duration * FPS)), used = {};
+    for (var f = 1; f <= n; f++) {
+      var k = f / n, now = k * duration;
+      Object.keys(run).forEach(function (key) {
+        var i = +key, p = at(run[i].path, run[i].path.len * k);
+        V[i] = { x: (p.x - P[i].x) / DT, y: (p.y - P[i].y) / DT };
+        P[i] = p;
+      });
+
+      if (input.auto && puck >= 0) {
+        var oppHas = owner >= 0 && T[owner].team === 'away';
+        if (!oppHas && !oppAttacks && opp.length) readPlay();
+        T.forEach(function (t, i) {
+          if (t.team === 'puck' || run[i]) return;
+          if (t.label === 'G') { steer(i, goalieTarget(i), 4); return; }
+          if (t.team !== 'away') return;
+          if (oppAttacks) {
+            var b = base[i], a = step * 2.1 + i * 1.7, w = inZone(P[i]) ? 1.6 : 0;
+            var goal = { x: b.x + Math.cos(a) * w, y: b.y + Math.sin(a) * w };
+            if (i === owner && w) { var u = unit(b, ownNet('home')); goal = { x: b.x + u.x * 2, y: b.y + u.y * 2 }; }
+            steer(i, goal, AUTO);
+          } else if (!oppHas) {
+            steer(i, defendTarget(i), AUTO);
+          }
+        });
+        // 자동 선수가 다른 선수와 겹치지 않게
+        opp.forEach(function (i) {
+          if (run[i]) return;
+          T.forEach(function (t, j) {
+            if (j === i || t.team === 'puck') return;
+            var d = dist(P[i], P[j]);
+            if (d < 2.7) {
+              var u = d > 0.01 ? unit(P[j], P[i]) : { x: 0, y: 1 }, push = Math.min(0.12, 2.7 - d);
+              var side = -V[i].x * u.y + V[i].y * u.x >= 0 ? 0.8 : -0.8;
+              if (V[i].x * u.x + V[i].y * u.y < -1) u = { x: u.x - u.y * side, y: u.y + u.x * side };
+              P[i].x = clamp(P[i].x + u.x * push, 1.5, 58.5);
+              P[i].y = clamp(P[i].y + u.y * push, 1.5, 28.5);
+            }
+          });
+        });
+      }
+
+      if (puck >= 0) {
+        // 주인 없는 퍽은 드리블로 지나가는 선수가 줍습니다.
+        if (owner < 0 && !(fly && fly.state === 1)) Object.keys(run).forEach(function (key) {
+          if (owner < 0 && run[key].move.kind === 'dribble' && dist(P[+key], P[puck]) < 2.2) owner = +key;
+        });
+        if (fly && fly.state === 0 && now >= fly.release - 1e-9) {
+          if (owner === fly.from) {
+            fly.state = 1; fly.t0 = now - DT; fly.a = { x: P[puck].x, y: P[puck].y };
+            lastPasser = owner; owner = -1;
+          } else fly.state = 3;
+        }
+        if (fly && fly.state === 1) {
+          var last = fly.move ? duration : Math.min(duration, fly.t0 + fly.time);
+          var q = clamp((now - fly.t0) / (last - fly.t0), 0, 1), e = fly.end;
+          if (fly.to >= 0) {
+            var c = run[fly.to] ? at(run[fly.to].path, 1e9) : P[fly.to], back = unit(c, fly.a);
+            e = { x: c.x + back.x * 1.7, y: c.y + back.y * 1.7 };
+          }
+          P[puck] = { x: fly.a.x + (e.x - fly.a.x) * q, y: fly.a.y + (e.y - fly.a.y) * q };
+          if (q >= 1) {
+            fly.state = 2;
+            if (fly.move) paths[fly.move.id] = [[fly.a.x, fly.a.y], [e.x, e.y]];
+            if (fly.to >= 0) { owner = fly.to; hold = { x: P[puck].x - P[owner].x, y: P[puck].y - P[owner].y }; }
+          }
+        } else if (owner >= 0) {
+          var speed = Math.hypot(V[owner].x, V[owner].y);
+          if (speed > 1.5) {
+            used[owner] = (used[owner] || 0) + speed * DT;
+            var h = { x: V[owner].x / speed, y: V[owner].y / speed }, side = 0.45 * Math.sin(used[owner] * 2.1);
+            hold = { x: h.x * 1.75 - h.y * side, y: h.y * 1.75 + h.x * side };
+          }
+          var want = { x: P[owner].x + hold.x, y: P[owner].y + hold.y }, gap = dist(P[puck], want), go = Math.min(gap, 18 * DT);
+          if (gap > 0.001) { P[puck].x += (want.x - P[puck].x) / gap * go; P[puck].y += (want.y - P[puck].y) / gap * go; }
+        }
+        P[puck].x = clamp(P[puck].x, 0.6, 59.4);
+        P[puck].y = clamp(P[puck].y, 0.6, 29.4);
+      }
+      snap();
+    }
+    mark0();
+  }
+  return JSON.stringify({ frames: frames, starts: starts, owners: owners, paths: paths });
+}
+</script>
+<script>
+const GEM = [["#165F8D", "96.9,47.6 96.9,90.4 119.6,69.0"], ["#1A73AC", "75.5,138.0 118.3,138.0 96.9,115.4"], ["#2593CA", "59.8,138.0 59.8,111.9 29.3,120.4"], ["#68BDDF", "22.7,90.5 0.0,69.0 0.0,103.5 29.3,120.4"], ["#1A73AC", "0.0,34.5 0.0,69.0 22.7,47.6 29.3,17.7"], ["#68BDDF", "29.3,17.7 22.7,47.6 41.2,36.9 59.8,26.2"], ["#2593CA", "59.8,26.2 59.8,0.0 29.3,17.7"], ["#2593CA", "59.8,0.0 59.8,26.2 89.7,17.3"], ["#68BDDF", "89.7,17.3 96.9,47.6 119.6,69.0 119.6,34.5"], ["#2683BC", "89.7,17.3 59.8,26.2 78.3,36.9 96.9,47.6"], ["#165F8D", "0.0,69.0 22.7,90.5 22.7,47.6"], ["#1A73AC", "59.8,111.9 41.2,101.2 22.7,90.5 29.3,120.4"]];
+const WORD = ["M 305.0 344.8 L 312.8 344.8 L 312.8 402.0 L 305.0 402.0 Z", "M 337.3 372.5 C 337.3 370.1 337.6 368.0 338.0 366.1 C 338.4 364.2 339.0 362.4 339.7 360.7 C 340.5 359.1 341.4 357.5 342.5 356.1 C 343.7 354.6 344.9 353.2 346.3 351.9 C 349.0 349.3 352.0 347.3 355.6 346.0 C 359.1 344.6 363.0 343.9 367.1 343.9 C 369.1 343.9 371.3 344.1 373.6 344.4 C 375.8 344.7 378.0 345.1 380.2 345.7 C 382.4 346.3 384.4 347.1 386.4 348.0 C 388.3 349.0 389.9 350.0 391.2 351.3 L 386.9 357.8 C 385.5 355.4 384.0 353.4 382.3 351.8 C 380.6 350.3 378.9 349.0 377.2 348.1 C 375.4 347.1 373.7 346.4 372 346.1 C 370.3 345.7 368.6 345.5 367.1 345.5 C 360.8 345.5 355.7 347.4 351.8 351.2 C 350.7 352.2 349.8 353.6 349.0 355.3 C 348.2 356.9 347.6 358.7 347.0 360.7 C 346.5 362.7 346.1 364.7 345.9 366.7 C 345.6 368.8 345.4 370.7 345.4 372.5 L 345.4 374.3 C 345.4 376.1 345.6 378.0 345.9 380.1 C 346.1 382.1 346.5 384.1 347.0 386.1 C 347.6 388.0 348.2 389.8 349.0 391.5 C 349.8 393.2 350.7 394.5 351.8 395.6 C 355.7 399.4 360.8 401.3 367.1 401.3 C 368.6 401.3 370.3 401.0 372.2 400.4 C 374.1 399.8 375.9 398.9 377.9 397.8 C 379.8 396.6 381.6 395.2 383.5 393.5 C 385.3 391.8 387.0 389.8 388.5 387.6 L 393.4 393.6 C 392.1 394.9 390.6 396.1 388.9 397.2 C 387.3 398.4 385.4 399.3 383.2 400.1 C 381.1 401.0 378.6 401.6 376.0 402.1 C 373.3 402.6 370.3 402.8 367.1 402.8 C 363.0 402.8 359.1 402.2 355.6 400.8 C 352.0 399.5 349.0 397.5 346.3 394.9 C 344.9 393.5 343.7 392.1 342.5 390.6 C 341.4 389.2 340.5 387.6 339.7 386.0 C 339.0 384.4 338.4 382.6 338.0 380.7 C 337.6 378.8 337.3 376.6 337.3 374.3 Z", "M 417.9 344.8 L 453.2 344.8 L 453.2 346.3 L 425.7 346.3 L 425.7 370.8 L 442.5 370.8 L 442.5 372.3 L 425.7 372.3 L 425.7 400.5 L 455.7 400.5 L 455.7 402.0 L 417.9 402.0 Z", "M 489.3 395.6 C 493.2 399.4 498.3 401.3 504.6 401.3 C 507.7 401.3 510.6 400.8 513.2 399.9 C 515.8 398.9 518.1 397.5 520.0 395.6 C 521.0 394.5 521.9 393.2 522.7 391.5 C 523.5 389.8 524.2 388.0 524.7 386.1 C 525.2 384.1 525.6 382.1 525.9 380.1 C 526.1 378.0 526.3 376.1 526.3 374.3 L 526.3 372.5 C 526.3 370.7 526.1 368.8 525.9 366.7 C 525.6 364.6 525.2 362.6 524.7 360.6 C 524.2 358.7 523.5 356.8 522.7 355.2 C 521.9 353.5 521.0 352.2 520.0 351.2 C 516.0 347.4 510.9 345.5 504.6 345.5 C 498.3 345.5 493.2 347.4 489.3 351.2 C 488.3 352.2 487.3 353.6 486.6 355.3 C 485.8 356.9 485.1 358.7 484.6 360.7 C 484.1 362.7 483.7 364.7 483.4 366.7 C 483.1 368.8 483.0 370.7 483.0 372.5 L 483.0 374.3 C 483.0 376.1 483.1 378.0 483.4 380.1 C 483.7 382.1 484.1 384.1 484.6 386.1 C 485.1 388.0 485.8 389.8 486.6 391.5 C 487.3 393.2 488.3 394.5 489.3 395.6 M 474.9 372.5 C 474.9 370.1 475.1 368.0 475.5 366.1 C 475.9 364.2 476.5 362.4 477.3 360.7 C 478.0 359.1 479.0 357.5 480.1 356.1 C 481.2 354.6 482.5 353.2 483.9 351.9 C 486.5 349.3 489.6 347.3 493.1 346.0 C 496.7 344.6 500.5 343.9 504.6 343.9 C 508.7 343.9 512.5 344.6 516.1 345.9 C 519.7 347.3 522.8 349.2 525.4 351.9 C 526.8 353.3 528.1 354.7 529.2 356.2 C 530.3 357.6 531.2 359.2 532.0 360.8 C 532.8 362.4 533.4 364.2 533.8 366.1 C 534.2 368.0 534.4 370.1 534.4 372.5 L 534.4 374.3 C 534.4 378.9 533.6 382.8 532.0 386.0 C 530.5 389.2 528.3 392.2 525.4 394.9 C 522.8 397.5 519.7 399.4 516.1 400.8 C 512.5 402.2 508.7 402.8 504.6 402.8 C 500.1 402.8 495.9 402.0 491.9 400.3 L 489.6 404.6 C 490.3 404.5 491.0 404.5 491.7 404.4 C 492.4 404.4 493.1 404.4 493.8 404.4 C 496.7 404.4 499.8 404.6 503.1 405.0 C 506.3 405.4 509.5 405.8 512.7 406.2 C 515.9 406.7 518.9 407.1 521.9 407.5 C 524.9 407.9 527.7 408.1 530.1 408.1 C 531.4 408.1 532.6 408.0 533.7 407.9 C 534.8 407.7 535.8 407.5 536.8 407.2 C 536.4 407.7 535.9 408.5 535.2 409.6 C 534.5 410.6 533.6 411.6 532.5 412.6 C 531.4 413.6 530.1 414.5 528.7 415.3 C 527.2 416.0 525.6 416.4 523.7 416.4 C 521.9 416.4 519.6 415.9 516.7 414.9 C 513.9 413.8 510.9 412.7 507.6 411.4 C 504.3 410.2 500.9 409.0 497.4 408.0 C 493.8 407.0 490.3 406.4 486.9 406.4 L 490.6 399.7 C 488.1 398.4 485.9 396.9 483.9 394.9 C 481.1 392.2 478.8 389.2 477.3 386.0 C 475.7 382.8 474.9 378.9 474.9 374.3 Z"];
+const PRESET = {"even": [["a", "C", 28.2, 15.0], ["a", "LW", 28.2, 9.5], ["a", "RW", 28.2, 20.5], ["a", "LD", 21.0, 11.0], ["a", "RD", 21.0, 19.0], ["a", "G", 5.2, 15.0], ["d", "C", 31.8, 15.0], ["d", "LW", 31.8, 20.5], ["d", "RW", 31.8, 9.5], ["d", "LD", 39.0, 19.0], ["d", "RD", 39.0, 11.0], ["d", "G", 54.8, 15.0], ["p", "", 30.0, 15.0]], "zone": [["a", "C", 48.2, 8.0], ["a", "LW", 48.6, 2.5], ["a", "RW", 48.6, 13.5], ["a", "LD", 41.0, 6.0], ["a", "RD", 41.0, 16.0], ["a", "G", 5.2, 15.0], ["d", "C", 51.8, 8.0], ["d", "RW", 51.4, 2.5], ["d", "LW", 51.4, 13.5], ["d", "RD", 55.0, 5.0], ["d", "LD", 54.2, 11.8], ["d", "G", 54.8, 15.0], ["p", "", 50.0, 8.0]], "neutral": [["a", "C", 33.84, 8.0], ["a", "LW", 34.2, 2.5], ["a", "RW", 34.2, 13.5], ["a", "LD", 28.0, 6.0], ["a", "RD", 28.0, 15.0], ["a", "G", 5.2, 15.0], ["d", "C", 37.44, 8.0], ["d", "RW", 37.0, 2.5], ["d", "LW", 37.0, 13.5], ["d", "RD", 43.5, 6.0], ["d", "LD", 43.5, 15.0], ["d", "G", 54.8, 15.0], ["p", "", 35.64, 8.0]], "five": [["a", "LD", 40.0, 8.5], ["a", "RD", 40.0, 21.5], ["a", "LW", 50.0, 6.0], ["a", "C", 47.5, 24.0], ["a", "RW", 52.0, 15.0], ["a", "G", 5.2, 15.0], ["d", "LW", 43.5, 10.0], ["d", "RW", 43.5, 20.0], ["d", "C", 48.5, 15.0], ["d", "LD", 51.5, 11.5], ["d", "RD", 51.5, 18.5], ["d", "G", 54.8, 15.0], ["p", "", 48.3, 6.4]], "pp": [["a", "D", 40.0, 15.0], ["a", "LW", 47.0, 6.5], ["a", "RW", 47.0, 23.5], ["a", "C", 47.5, 15.0], ["a", "F", 52.0, 15.0], ["a", "G", 5.2, 15.0], ["d", "F", 44.5, 11.0], ["d", "F", 44.5, 19.0], ["d", "D", 51.0, 11.5], ["d", "D", 51.0, 18.5], ["d", "G", 54.8, 15.0], ["p", "", 41.8, 15.0]], "p53": [["a", "LD", 40.0, 10.0], ["a", "RD", 40.0, 20.0], ["a", "LW", 49.0, 6.0], ["a", "RW", 49.0, 24.0], ["a", "C", 52.0, 15.0], ["a", "G", 5.2, 15.0], ["d", "F", 44.5, 15.0], ["d", "D", 50.5, 11.0], ["d", "D", 50.5, 19.0], ["d", "G", 54.8, 15.0], ["p", "", 41.8, 10.0]]};
+// ---------- 공통 ----------
+const $ = (id) => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const copy = (o) => JSON.parse(JSON.stringify(o));
+const pad = (n) => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const clock = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const span = (s) => { s = Math.max(0, Math.floor(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
+const ICON = { pen: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/>', back: '<path d="M4 5v5h5"/><path d="M4.6 10a8 8 0 1 1-.6 5"/>', pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 5l12 7-12 7z" fill="currentColor"/>', live: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/>', board: '<rect x="3" y="5" width="18" height="14" rx="5"/><path d="M12 5v14"/>', big: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>', prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', more: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>', save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', open: '<path d="M3 19V6h6l2 2h10v11z"/>' };
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const gemSVG = (h) => `<svg width="${h * 119.6 / 138.1}" height="${h}" viewBox="0 0 119.6 138.1" aria-hidden="true" style="display:block">${GEM.map(([c, p]) => `<polygon points="${p}" fill="${c}"/>`).join('')}</svg>`;
+const wordSVG = (h) => `<svg width="${h * 232 / 74}" height="${h}" viewBox="304 343 232 74" role="img" aria-label="ICEQ" style="display:block">${WORD.map((d) => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
+let toastTimer;
+function toast(text, label, fn) {
+  const t = $('toast'); t.textContent = text;
+  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
+  t.classList.toggle('low', !$('bench').hidden && $('bench').classList.contains('big')); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, label ? 6000 : 2600);
+}
+function ask(html, onOpen) {
+  const d = $('dlg'); d.innerHTML = html; if (!d.open) d.showModal(); onOpen && onOpen(d); return d;
+}
+const closeDlg = () => { if ($('dlg').open) $('dlg').close(); };
+function confirmBox(title, note, yes, fn) {
+  ask(`<div class="g"><h2>${esc(title)}</h2>${note ? `<p class="muted">${esc(note)}</p>` : ''}<div class="row"><button class="btn" style="flex:1" data-a="dclose">취소</button><button class="btn red" style="flex:1" id="yes">${esc(yes)}</button></div></div>`, () => { $('yes').onclick = () => { closeDlg(); fn(); }; });
+}
+
+// ---------- 저장 (이 기기의 브라우저 안) ----------
+const TAGS = [['실점', '빙판에서 본 순간 누르기', '#D4363C', '#FFFFFF', '우리 수비'], ['찬스', '우리 공격 기회', '#68BDDF', '#06202E', '우리 공격'], ['수비 실수', '위치나 판단', '#F2A63B', '#2A1800', '우리 수비'], ['칭찬', '잘한 플레이', '#4CC08B', '#04241A', '우리 공격']];
+const MORE = ['득점', '파워플레이', '페널티킬', '브레이크아웃', '페이스오프'];
+const tagOf = (k) => TAGS.find((t) => t[0] === k) || [k, '', '#7D97A6', '#06202E', '우리 공격'];
+let games = [], plays = [], set = { before: 12, after: 3, delay: 20, names: {}, defaults: {}, auto: true, draft: null };
+const tagName = (k) => (set.names[k] || '').trim() || k;
+let db = null;
+const openDB = () => new Promise((ok, no) => { const r = indexedDB.open('iceq', 1); r.onupgradeneeded = () => { r.result.createObjectStore('games', { keyPath: 'id' }); r.result.createObjectStore('plays', { keyPath: 'id' }); r.result.createObjectStore('kv'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const readAll = (s) => new Promise((ok, no) => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+let warned = false;
+function write(store, fn) {
+  if (!db) { if (!warned) { warned = true; toast('이 브라우저에는 저장할 수 없습니다. 사생활 보호 모드를 끄세요'); } return Promise.resolve(); }
+  return new Promise((ok) => { const t = db.transaction(store, 'readwrite'); fn(t.objectStore(store)); t.oncomplete = ok; t.onerror = t.onabort = () => { toast('저장하지 못했습니다. 기기의 남은 용량을 확인하세요'); ok(); }; });
+}
+const saveGame = (g) => { g.updatedAt = Date.now(); return write('games', (s) => s.put(copy(g))); };
+const savePlay = (p) => { p.updatedAt = Date.now(); return write('plays', (s) => s.put(copy(p))); };
+const saveSet = () => write('kv', (s) => s.put(copy(set), 'set'));
+
+// ---------- 홈 ----------
+let tab = 'games', game = null;
+function show(view) {
+  for (const v of ['home', 'bench', 'board']) $(v).hidden = v !== view;
+  if (view === 'home') renderHome();
+  if (view === 'board') requestAnimationFrame(draw);
+}
+const boards = (g) => g.clips.filter((c) => c.board).length;
+function renderHome() {
+  $$('#htabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === tab));
+  const el = $('hlist');
+  if (tab === 'games') {
+    const list = [...games].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    el.innerHTML = list.length ? `<div class="cards">${list.map((g) => `<div class="card"><button class="go" data-a="opengame" data-id="${esc(g.id)}"><span class="muted small">${esc(g.date.replace(/-/g, '. '))}</span><b>${esc(g.name)}</b><span class="muted small">장면 ${g.clips.length}개, 작전 ${boards(g) + plays.filter((p) => p.gameID === g.id).length}개</span></button><button class="more" data-a="gamemenu" data-id="${esc(g.id)}" aria-label="${esc(g.name)} 메뉴">${ic('more')}</button></div>`).join('')}</div>`
+      : `<div class="empty">${gemSVG(110)}<h2>첫 경기를 만들어 보세요</h2><p class="muted">경기마다 장면과 작전이 따로 저장됩니다.</p><button class="btn ice" data-a="newgame">새 경기</button></div>`;
+  } else {
+    const list = [...plays].sort((a, b) => b.updatedAt - a.updatedAt);
+    el.innerHTML = list.length ? `<div class="cards">${list.map((p) => `<div class="card"><canvas class="mini" width="264" height="132" data-play="${esc(p.id)}" aria-hidden="true"></canvas><button class="go" data-a="openplay" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="muted small">${esc(playPlace(p))}</span></button><button class="more" data-a="playmenu" data-id="${esc(p.id)}" aria-label="${esc(p.name)} 메뉴">${ic('more')}</button></div>`).join('')}</div>`
+      : `<div class="empty">${gemSVG(110)}<h2>저장한 작전이 없습니다</h2><p class="muted">작전판에서 "작전 저장"을 누르면 여기에 모입니다.</p><button class="btn ice" data-a="freeboard">작전판 열기</button></div>`;
+    $$('canvas[data-play]', el).forEach((c) => { const p = plays.find((x) => x.id === c.dataset.play); if (p) drawMini(c, p.board); });
+  }
+}
+const playPlace = (p) => { const g = games.find((x) => x.id === p.gameID); return g ? g.name : '공통 작전'; };
+function parseVideo(t) {
+  t = (t || '').trim();
+  for (const r of [/[?&]v=([\w-]{11})/, /youtu\.be\/([\w-]{11})/, /\/(?:live|embed|shorts)\/([\w-]{11})/, /^([\w-]{11})$/]) { const m = t.match(r); if (m) return m[1]; }
+  return null;
+}
+function gameForm(g) {
+  ask(`<form id="gf"><h2>${g ? '경기 정보' : '새 경기'}</h2><label class="f">경기 이름<input type="text" id="gn" required maxlength="60" placeholder="예: 상대 팀 이름" value="${esc(g?.name)}"></label><label class="f">날짜<input type="date" id="gd" required value="${esc(g?.date || today())}"></label><label class="f">유튜브 라이브 링크<input type="url" inputmode="url" id="gl" placeholder="나중에 넣어도 됩니다" value="${esc(g?.link)}"></label><p id="ge" style="color:var(--wait)" hidden>채널 주소가 아니라 라이브 영상의 공유 링크가 필요합니다.</p><div class="row"><button type="button" class="btn" style="flex:1" data-a="dclose">취소</button><button class="btn ice" style="flex:2">${g ? '저장' : '경기 시작'}</button></div></form>`, () => {
+    $('gl').type = 'text';
+    $('gf').onsubmit = (e) => {
+      e.preventDefault(); const link = $('gl').value.trim(), video = parseVideo(link);
+      if (link && !video) { $('ge').hidden = false; return; }
+      const v = { name: $('gn').value.trim() || '이름 없는 경기', date: $('gd').value || today(), link, video };
+      closeDlg();
+      if (g) { const changed = g.video !== video; Object.assign(g, v); saveGame(g); if (game === g) { $('gname').textContent = g.name; if (changed) startPlayer(); } else renderHome(); } else {
+        const n = { id: uid(), ...v, createdAt: new Date().toISOString(), delay: set.delay, shift: 0, clips: [], board: null }; games.push(n); saveGame(n); openGame(n);
+      }
+    };
+  });
+}
+
+// ---------- 유튜브 플레이어 ----------
+const P = { yt: null, ready: false, edge: null, loop: null, guard: 0, vod: null, cur: 0, playing: false, slow: false, file: null, video: null, url: null, frozen: null, skip: null, prev: 0, fz: 0, timer: 0, since: 0, resume: false };
+let apiState = 0; const apiWait = [];
+function withAPI(fn) {
+  if (window.YT && YT.Player) return fn();
+  apiWait.push(fn); if (apiState) return; apiState = 1;
+  window.onYouTubeIframeAPIReady = () => { apiWait.splice(0).forEach((f) => f()); };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { apiState = 0; apiWait.length = 0; s.remove(); msg('유튜브에 연결하지 못했습니다. 인터넷을 확인한 뒤 경기를 다시 여세요.'); }; document.head.append(s);
+}
+const msg = (t) => { $('msg').hidden = !t; $('msg').textContent = t || ''; };
+const ERR = { 2: '링크가 올바르지 않습니다.', 100: '영상을 찾을 수 없거나 비공개입니다.', 101: "방송자가 외부 재생을 막아둔 영상입니다. 주최 측에 '퍼가기 허용'을 요청하세요.", 153: '파일을 바로 열면 유튜브가 재생되지 않습니다. 웹 주소에 올려서 여세요.' };
+ERR[150] = ERR[101];
+function stopPlayer() { clearInterval(P.timer); clearTimeout(P.fz); endInk(); if (P.url) URL.revokeObjectURL(P.url); try { P.yt && P.yt.destroy(); } catch (e) { /* 이미 닫힘 */ } Object.assign(P, { file: null, video: null, url: null, frozen: null, skip: null, prev: 0, yt: null, ready: false, edge: null, loop: null, vod: null, cur: 0, playing: false, slow: false, since: 0 }); $('frame').innerHTML = ''; $('frame').style.removeProperty('--ar'); }
+function startPlayer() {
+  stopPlayer(); msg('');
+  if (!game.video) { msg("'설정'에서 유튜브 링크를 넣거나, '영상 파일'을 눌러 태블릿에 있는 영상을 여세요."); ui(); return; }
+  if (location.protocol === 'file:') { msg(ERR[153]); ui(); return; }
+  const id = game.id; $('frame').innerHTML = '<div id="player"></div>';
+  withAPI(() => {
+    if (!game || game.id !== id || P.yt) return;
+    P.yt = new YT.Player('player', { width: '100%', height: '100%', videoId: game.video, playerVars: { playsinline: 1, controls: 1, mute: 1, rel: 0, origin: location.origin }, events: { onReady: () => { P.ready = true; P.yt.playVideo(); P.timer = setInterval(tick, 250); }, onError: (e) => msg(ERR[e.data] || `재생 오류 (${e.data})`) } });
+  });
+}
+const livePos = () => (P.vod ? P.yt.getDuration() || 0 : P.edge ? P.edge.t + (Date.now() - P.edge.at) / 1000 : 0);
+const setEdge = (t) => { P.edge = { t, at: Date.now() }; };
+const ready = () => P.ready && (P.vod || !!P.edge);
+const behind = () => Math.max(0, livePos() - P.cur);
+function tick() {
+  if (!P.ready) return;
+  P.cur = P.yt.getCurrentTime() || 0; P.playing = P.yt.getPlayerState() === 1;
+  if (P.playing) {
+    if (!P.since) P.since = Date.now();
+    if (P.vod === null && Date.now() - P.since > 1200) {
+      // 생중계인지 다시보기인지 구분: 다시보기는 처음부터 재생되고 전체 길이가 훨씬 깁니다.
+      const info = P.yt.getVideoData ? P.yt.getVideoData() || {} : {}, d = P.yt.getDuration() || 0;
+      P.vod = typeof info.isLive === 'boolean' ? !info.isLive : P.cur < 20 && d - P.cur > 60;
+      renderClips();
+    }
+    if (!P.vod && P.cur > 0 && (!P.edge || P.cur > livePos())) setEdge(P.cur);
+    msg('');
+  }
+  if (P.loop && Date.now() > P.guard && P.cur >= P.loop.b) seek(P.loop.a);
+  ui();
+}
+function seek(t) { unfreeze(false); P.guard = Date.now() + 1500; P.yt.seekTo(Math.max(0, t), true); P.yt.playVideo(); }
+function setSlow(v) { P.slow = v; if (P.ready) P.yt.setPlaybackRate(v ? 0.5 : 1); ui(); }
+function goLive() {
+  if (!ready()) return; P.loop = null; active = null; setSlow(false); renderClips();
+  if (P.vod) { P.yt.playVideo(); return; }
+  seek(Math.max(P.yt.getDuration() || 0, livePos()));
+  setTimeout(() => { if (P.ready && !P.loop && !P.vod && P.yt.getPlayerState() === 1) { const c = P.yt.getCurrentTime(); if (c > livePos() - 60) setEdge(c); } }, 3000);
+}
+
+// ---------- 경기 중 ----------
+let active = null, review = null, measure = null, just = null, justTimer, lock = null;
+async function wake() { try { if (game && document.visibilityState === 'visible' && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { /* 지원하지 않는 기기 */ } }
+function openGame(g) {
+  game = g; active = null; review = null; measure = null; $('bench').classList.remove('big');
+  $('gname').textContent = g.name; show('bench'); renderMarks(); renderClips(); startPlayer(); wake();
+}
+function leaveGame() { stopPlayer(); game = null; if (lock) { lock.release().catch(() => {}); lock = null; } show('home'); }
+// 장면의 시각은 중계 기준(f 없음) 또는 영상 파일 기준(f = 파일)입니다. 지금 보는 영상의 시각으로 바꿉니다.
+const fileShift = (f) => (game.fshift || {})[f];
+function pos(c) {
+  if (P.file && c.f === P.file) return { a: c.start, b: c.end };
+  const s = c.f ? fileShift(c.f) : 0; if (s === undefined) return null;
+  const d = P.file ? fileShift(P.file) : P.vod ? game.shift : 0; if (d === undefined) return null;
+  return { a: c.start - s + d, b: c.end - s + d };
+}
+function waitOf(c) {
+  const p = pos(c); if (!p) return Infinity; if (!P.vod) return Math.max(0, p.b - livePos());
+  const d = P.yt.getDuration() || 0; return d && (p.a >= d || p.b <= 0) ? Infinity : 0;
+}
+const clipBy = (id) => game.clips.find((c) => c.id === id);
+function mark(tag) {
+  if (!ready()) return;
+  // 생중계: 빙판에서 본 순간은 '지연' 뒤에 화면에 나옵니다. 다시보기: 지금 화면이 기준입니다.
+  const at = P.file ? P.cur : P.vod ? P.cur - game.shift : livePos() + game.delay;
+  game.clips.unshift({ id: uid(), start: Math.max(0, at - set.before), end: at + set.after, tag, at: Date.now(), vod: !!P.vod, m: at, ...(P.file ? { f: P.file } : {}) }); saveGame(game);
+  just = tag; clearTimeout(justTimer); justTimer = setTimeout(() => { just = null; renderMarks(); }, 1000); renderMarks(); renderClips();
+}
+function playClip(c) { if (!ready() || waitOf(c) > 0) return; active = c.id; const p = pos(c), d = P.vod ? P.yt.getDuration() || 0 : 0; P.loop = { a: Math.max(0, p.a), b: d ? Math.min(p.b, d - 0.15) : p.b }; seek(P.loop.a); renderClips(); }
+function candidates() {
+  if (!ready()) return []; const ok = game.clips.filter((c) => waitOf(c) <= 0), st = ok.filter((c) => c.star);
+  return (st.length ? st : ok.filter((c) => !c.seen)).sort((a, b) => pos(a).a - pos(b).a);
+}
+function showReview(i) { review.i = i; const c = clipBy(review.ids[i]); if (!c) return; c.seen = true; c.star = false; saveGame(game); playClip(c); ui(); }
+function renderMarks() {
+  $('marks').innerHTML = TAGS.map(([k, n, bg, fg]) => `<button class="mark" data-a="mark" data-v="${esc(k)}" style="background:${bg};color:${fg}">${just === k ? '✓ 표시됨' : esc(tagName(k))}<small>${esc(P.vod ? '지금 화면을 표시' : n)}</small></button>`).join(''); ui();
+}
+const inkIn = (c) => (game.inks || []).some((k) => { const p = k.f === P.file && pos(c); return p && k.t >= p.a && k.t <= p.b; });
+const detail = (c, w) => (w === Infinity ? (pos(c) ? '이 영상에 없는 장면' : '시간을 맞추면 재생') : w > 0 ? `${Math.ceil(w)}초 뒤 재생` : (c.vod ? span(c.start) : clock(c.at)) + (c.board ? ' · 작전' : '') + (inkIn(c) ? ' · 그림' : '') + (c.seen ? ' · 봄' : ''));
+function renderClips() {
+  if (!game) return;
+  const sync = P.file && fileShift(P.file) === undefined && game.clips.some((c) => c.f !== P.file);
+  $('clips').innerHTML = (sync ? '<div class="hint"><b>중계에서 표시한 장면과 시간 맞추기</b>아는 장면 하나를 영상에서 찾아 멈춘 뒤, 목록에서 그 장면의 ⋯를 누르고 "지금 화면이 이 장면"을 고르세요. 한 번만 하면 됩니다.</div>' : '') + (game.clips.length ? game.clips.map((c) => `<div class="clip${active === c.id ? ' on' : ''}" data-id="${esc(c.id)}"><button class="go" data-a="clip"><i style="background:${tagOf(c.tag)[2]}"></i><span><b>${esc(tagName(c.tag))}</b><small></small></span></button><button class="ib${c.star ? ' on' : ''}" data-a="star" aria-label="모아보기에 넣기" aria-pressed="${!!c.star}">${ic('star').replace('fill="none"', c.star ? 'fill="currentColor"' : 'fill="none"')}</button><button class="ib" data-a="cliptag" aria-label="분류 바꾸기">${ic('more')}</button><button class="ib" data-a="delclip" aria-label="삭제">${ic('trash', 20)}</button></div>`).join('') : '<p class="muted">중요한 장면이 나오면 아래 색깔 버튼을 바로 누르세요.</p>');
+  ui();
+}
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function ui() {
+  if (!game) return; const on = ready(), b = on ? behind() : 0, B = $('bench');
+  const st = !on ? '연결 중' : P.vod ? `${P.file ? '영상 파일' : '다시보기'} ${span(P.cur)}` : b < 3 ? '라이브' : `라이브보다 ${Math.floor(b)}초 전`;
+  setText($('status'), st); $('status').classList.toggle('late', !on || (!P.vod && b >= 3));
+  $$('#ctl .btn:not([data-a=openboard]):not([data-a=small]),#marks .mark').forEach((x) => { x.disabled = !on; });
+  $('golive').hidden = !!P.vod; $$('.fileonly').forEach((x) => { x.hidden = !P.file; x.disabled = !on; }); $('scrub').hidden = !P.file; B.classList.toggle('file', !!P.file);
+  setText($('vbtn').querySelector('span'), P.file && game.video ? '유튜브로' : '영상 파일');
+  if (P.file && on) { const k = $('seek'), d = P.yt.getDuration() || 0; if (+k.max !== d) k.max = d; if (!P.drag) k.value = P.cur; setText($('ttime'), `${span(P.cur)} / ${span(d)}`); setText($('mute'), P.video.muted ? '소리 켜기' : '소리 끄기'); }
+  $$('.pp').forEach((x) => { const s = P.playing ? 'p' : 's'; if (x.dataset.s !== s) { x.dataset.s = s; x.innerHTML = P.playing ? ic('pause') + '정지' : ic('play') + '재생'; } });
+  $$('.sl').forEach((x) => x.classList.toggle('on', P.slow));
+  const c = active && clipBy(active); $$('.bt').forEach((x) => setText(x, c ? (c.board ? '작전 보기' : '장면 작전') : '작전판'));
+  $$('#clips .clip').forEach((r) => { const k = clipBy(r.dataset.id); if (!k) return; const w = on ? waitOf(k) : 0, s = r.querySelector('small'); setText(s, detail(k, w)); s.className = w > 0 ? 'w' : ''; r.querySelector('.go').disabled = !on || w > 0; });
+  const was = P.inkN; P.inkN = `${P.file}/${P.vod}`; if (was !== P.inkN && P.file) renderMarks();
+  const n = candidates().length; $('rev').hidden = !game.clips.length; $('rev').disabled = !n; const h = `모아보기 ${n}개`; if ($('rev').dataset.n !== h) { $('rev').dataset.n = h; $('rev').innerHTML = h + ic('next'); }
+  $$('.bigonly').forEach((x) => { x.hidden = !B.classList.contains('big'); });
+  B.classList.toggle('review', !!review); $('rtop').hidden = !review; $('rctl').hidden = !review;
+  if (review) {
+    const k = clipBy(review.ids[review.i]), N = review.ids.length; setText($('rnum'), `${review.i + 1} / ${N}`);
+    if (k) { const t = tagOf(k.tag), q = $('rchip'); setText(q, tagName(k.tag)); q.style.background = t[2]; q.style.color = t[3]; setText($('rtime'), k.vod ? span(k.start) : clock(k.at)); }
+    const key = review.i + '/' + N; if ($('dots').dataset.k !== key) { $('dots').dataset.k = key; $('dots').innerHTML = N > 12 ? '' : review.ids.map((_, i) => `<i class="${i <= review.i ? 'a' : ''}${i === review.i ? ' c' : ''}"></i>`).join(''); }
+    const [pv, nx] = $$('[data-a=rgo]'); pv.disabled = review.i === 0; nx.disabled = review.i >= N - 1;
+  }
+  B.classList.toggle('measure', !!measure); $('mbar').hidden = !measure;
+  if (measure) { setText($('mtap'), measure.t ? '퍽이 화면에서 떨어지면 누르기' : '빙판에서 퍽이 떨어지는 순간 누르기'); $('mtap').disabled = !on || (!measure.t && b >= 3); }
+}
+
+// ---------- 영상 파일 ----------
+// 유튜브 플레이어와 같은 이름의 기능을 만들어, 나머지 화면을 그대로 씁니다.
+function startFile(file) {
+  stopPlayer(); msg(''); active = null; review = null;
+  const url = URL.createObjectURL(file), v = document.createElement('video'), c = document.createElement('canvas');
+  v.src = url; v.playsInline = true; v.setAttribute('webkit-playsinline', ''); v.preload = 'auto'; c.id = 'ink'; $('frame').append(v, c); inkEvents(c); new ResizeObserver(drawInk).observe(c);
+  Object.assign(P, { file: `${file.name}/${file.size}`, video: v, url, vod: true });
+  P.yt = { getCurrentTime: () => v.currentTime, getDuration: () => (isFinite(v.duration) ? v.duration : 0), getPlayerState: () => (v.paused ? 2 : 1), playVideo: () => { v.play().catch(() => {}); }, pauseVideo: () => v.pause(), setPlaybackRate: (r) => { v.playbackRate = r; }, seekTo: (t) => { v.currentTime = t; }, destroy: () => { v.pause(); v.removeAttribute('src'); v.load(); } };
+  v.onloadedmetadata = () => { if (P.video !== v) return; if (v.videoWidth) $('frame').style.setProperty('--ar', v.videoWidth / v.videoHeight); P.ready = true; P.timer = setInterval(tick, 250); v.play().catch(() => {}); renderMarks(); renderClips(); watch(); };
+  v.onerror = () => { if (P.video === v) { msg('이 기기에서 열 수 없는 영상 형식입니다. MP4(H.264)로 바꿔서 다시 열어보세요.'); P.ready = false; ui(); } };
+  renderClips(); renderMarks();
+}
+const momentOf = (c) => (isFinite(c.m) ? c.m : c.end - set.after);
+const canSync = (c) => ready() && P.vod && (P.file ? c.f !== P.file && (!c.f || fileShift(c.f) !== undefined) : !c.f);
+function syncTo(c) {
+  const m = momentOf(c) - (c.f ? fileShift(c.f) : 0), d = Math.round((P.yt.getCurrentTime() - m) * 10) / 10;
+  if (P.file) game.fshift = { ...game.fshift, [P.file]: d }; else game.shift = d;
+  saveGame(game); renderClips(); toast('장면 시간을 맞췄습니다');
+}
+
+// ---------- 영상 위에 그리기 (영상 파일에서만) ----------
+const I = { on: false, line: 'arrow', color: '#FFD45E', k: null, pid: null };
+const INKS = [['arrow', '화살표'], ['dash', '점선'], ['free', '자유선'], ['circle', '동그라미'], ['ring', '선수 표시']];
+const INKC = [['#FFD45E', '노랑'], ['#FF4B52', '빨강'], ['#3FA9F5', '파랑'], ['#FFFFFF', '흰색']];
+const findInk = (t) => (game && game.inks || []).find((k) => k.f === P.file && Math.abs(k.t - t) < 0.06);
+function watch() {
+  if (!P.file || !P.video) return; requestAnimationFrame(watch);
+  const v = P.video, t = v.currentTime;
+  if (!I.on && !v.paused && !v.seeking && !P.frozen && set.freeze !== false) {
+    if (P.skip && (t > P.skip.t + 0.2 || t < P.skip.t - 0.5)) P.skip = null;
+    const k = (game.inks || []).find((x) => x.f === P.file && x !== P.skip && P.prev < x.t && t >= x.t && t - P.prev < 1);
+    if (k) { v.pause(); v.currentTime = k.t; P.frozen = k; P.fz = setTimeout(() => unfreeze(true), 3000); drawInk(); ui(); }
+  }
+  P.prev = t; const on = I.on || P.frozen || (v.paused && findInk(t)) ? 1 : 0; if (on !== P.inkOn) { P.inkOn = on; drawInk(); }
+}
+function unfreeze(go) { clearTimeout(P.fz); if (!P.frozen) return; P.skip = P.frozen; P.prev = P.frozen.t; P.frozen = null; drawInk(); if (go) P.yt.playVideo(); }
+function startInk() {
+  if (!P.file || !ready()) return; const k = P.frozen; clearTimeout(P.fz); P.frozen = null; P.video.pause();
+  I.k = k || findInk(P.video.currentTime) || { id: uid(), f: P.file, t: P.video.currentTime, s: [] }; I.on = true; $('bench').classList.add('ink'); $('inkbar').hidden = false; renderInk();
+}
+function endInk() { if (!I.on) return; I.on = false; P.skip = I.k; I.k = null; I.pid = null; $('bench').classList.remove('ink'); $('inkbar').hidden = true; drawInk(); if (game) renderClips(); }
+function keepInk() {
+  const l = game.inks || (game.inks = []), i = l.indexOf(I.k); if (!I.k.t) I.k.t = P.video.currentTime;
+  if (I.k.s.length && i < 0) l.push(I.k); else if (!I.k.s.length && i >= 0) l.splice(i, 1); saveGame(game);
+}
+function renderInk() {
+  const n = I.k.s.length, b = (a, t, o = {}) => bt(a, t, o);
+  $('inkbar').innerHTML = `<div class="scr">${tabs(INKS, I.line, 'inktool')}${INKC.map(([c, n2]) => `<button class="pen" data-a="inkpen" data-v="${c}" aria-label="${n2}" aria-pressed="${I.color === c}"><i style="background:${c}"></i></button>`).join('')}<span class="sp"></span>${b('inkstep', '', { i: 'prev', v: -1, l: '한 프레임 앞으로', off: n > 0 })}${b('inkstep', '', { i: 'next', v: 1, l: '한 프레임 뒤로', off: n > 0 })}${b('inkundo', '취소', { i: 'undo', off: !n })}${b('inkclear', '지우기', { off: !n })}${b('inkphoto', '사진 저장', { i: 'photo' })}</div><button class="btn blue" data-a="inkdone">완료</button>`;
+  drawInk();
+}
+function inkShape(c, k, s) {
+  const [a] = s.points, z = s.points[s.points.length - 1];
+  const go = (col, extra) => {
+    c.save(); c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.lineWidth = (0.34 + extra) * k;
+    if (s.line === 'circle' || s.line === 'ring') {
+      c.beginPath(); if (s.line === 'circle') c.ellipse((a[0] + z[0]) / 2 * k, (a[1] + z[1]) / 2 * k, Math.max(0.3, Math.abs(z[0] - a[0]) / 2) * k, Math.max(0.3, Math.abs(z[1] - a[1]) / 2) * k, 0, 0, 7);
+      else { const r = Math.max(1.5, Math.abs(z[0] - a[0])); c.ellipse(a[0] * k, a[1] * k, r * k, r * 0.38 * k, 0, 0, 7); if (!extra) { c.globalAlpha = 0.28; c.fillStyle = col; c.fill(); c.globalAlpha = 1; } } c.stroke();
+    } else { path(c, s.points, k); c.setLineDash(s.line === 'dash' ? [0.9 * k, 0.8 * k] : []); c.stroke(); if (s.line !== 'free') head(c, s.points, k, 0.34 + extra); } c.restore();
+  };
+  go('#00000080', 0.2); go(s.color, 0);
+}
+function drawInk() {
+  const el = $('ink'); if (!el) return; const d = Math.min(3, window.devicePixelRatio || 1), W = Math.round(el.clientWidth * d), H = Math.round(el.clientHeight * d); if (!W) return;
+  if (el.width !== W || el.height !== H) { el.width = W; el.height = H; } const c = el.getContext('2d'); c.clearRect(0, 0, W, H);
+  const k = I.on ? I.k : P.frozen || (P.video && P.video.paused && findInk(P.video.currentTime)); if (k) k.s.forEach((s) => inkShape(c, W / 60, s));
+}
+function inkEvents(el) {
+  const at2 = (e) => { const r = el.getBoundingClientRect(), k = r.width / 60, f = (n) => Math.round(n * 100) / 100; return [f((e.clientX - r.left) / k), f((e.clientY - r.top) / k)]; };
+  el.addEventListener('pointerdown', (e) => { if (!I.on || I.pid !== null || e.button > 0) return; e.preventDefault(); I.pid = e.pointerId; try { el.setPointerCapture(I.pid); } catch (x) { /* 무시 */ } I.k.s.push({ line: I.line, color: I.color, points: [at2(e)] }); drawInk(); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId !== I.pid || !I.on) return; const s = I.k.s[I.k.s.length - 1]; if (!s) return; const all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of all.length ? all : [e]) { const p = at2(q); if (s.line === 'free' || s.line === 'arrow') s.points.push(p); else s.points = [s.points[0], p]; } drawInk(); });
+  const done = (e) => { if (e.pointerId !== I.pid) return; I.pid = null; if (!I.on) return; const s = I.k.s[I.k.s.length - 1], a = s.points[0]; if (s.line !== 'ring' && s.line !== 'free' && !s.points.some((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) > 0.8)) I.k.s.pop(); keepInk(); renderInk(); };
+  el.addEventListener('pointerup', done); el.addEventListener('pointercancel', done);
+}
+async function inkPhoto() {
+  const v = P.video, c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d'); x.drawImage(v, 0, 0); I.k.s.forEach((s) => inkShape(x, c.width / 60, s));
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92)); if (!blob) { toast('사진을 만들지 못했습니다'); return; }
+  const name = `ICEQ ${game.date} ${span(v.currentTime).replace(/:/g, '-')}.jpg`, f = new File([blob], name, { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch (e) { /* 취소 */ } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('사진을 저장했습니다');
+}
+
+// ---------- 설정, 백업 ----------
+const pauseFor = () => { P.resume = P.playing; if (P.ready && P.playing) P.yt.pauseVideo(); };
+const resumeNow = () => { if (P.resume && P.ready) P.yt.playVideo(); P.resume = false; };
+function setupBox() {
+  const val = (k, t, n, v) => `<div class="val"><div><b>${t}</b><div class="muted small">${n}</div></div><button class="btn" data-a="val" data-k="${k}" data-v="-1" aria-label="${t} 줄이기">−</button><output id="v-${k}">${v}초</output><button class="btn" data-a="val" data-k="${k}" data-v="1" aria-label="${t} 늘리기">+</button></div>`;
+  ask(`<div class="g"><h2>설정</h2>${game ? `<button class="btn" data-a="editgame">경기 이름과 유튜브 링크</button>${P.file ? val('fshift', '영상 시간 맞추기', '중계에서 표시한 장면이 어긋날 때', Math.round(fileShift(P.file) || 0)) + `<label class="opt"><input type="checkbox" id="fzset" ${set.freeze === false ? '' : 'checked'}>그림이 있는 순간에 3초 멈추기</label>` : P.vod ? val('shift', '다시보기 시간 맞추기', '장면이 어긋날 때 조절', Math.round(game.shift)) : val('delay', '중계 지연', '이 경기에 적용', game.delay) + `<button class="btn" style="color:var(--ice)" data-a="measure" ${ready() ? '' : 'disabled'}>페이스오프에서 지연 측정하기</button>`}` : val('delay', '중계 지연', '새 경기의 처음 값', set.delay)}${val('before', '누르기 전', '장면 앞부분', set.before)}${val('after', '누른 후', '짧을수록 빨리 볼 수 있음', set.after)}<b>장면 버튼 이름</b><div class="names">${TAGS.map(([k, , bg, fg]) => `<input type="text" maxlength="12" data-name="${esc(k)}" aria-label="${esc(k)} 버튼 이름" style="background:${bg};color:${fg}" value="${esc(tagName(k))}">`).join('')}</div>${document.fullscreenEnabled ? '<button class="btn" data-a="full">전체 화면 켜기/끄기</button>' : ''}<button class="btn ice" data-a="dclose">완료</button></div>`);
+}
+function changeVal(k, d) {
+  if (k === 'fshift') { game.fshift = { ...game.fshift, [P.file]: (fileShift(P.file) || 0) + d }; $('v-fshift').textContent = Math.round(game.fshift[P.file]) + '초'; saveGame(game); renderClips(); return; }
+  const lim = { before: [3, 60], after: [0, 30], delay: [1, 120], shift: [-36000, 36000] }[k], o = game && (k === 'delay' || k === 'shift') ? game : set;
+  o[k] = Math.min(lim[1], Math.max(lim[0], o[k] + d)); $('v-' + k).textContent = Math.round(o[k]) + '초'; o === game ? saveGame(game) : saveSet(); ui();
+}
+function exportData(list, pl, name) {
+  const blob = new Blob([JSON.stringify({ app: 'iceq', v: 1, at: Date.now(), games: list, plays: pl })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${name.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'ICEQ'}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('백업 파일을 만들었습니다');
+}
+const okBoard = (b) => b && Array.isArray(b.tokens) && Array.isArray(b.moves) && b.tokens.every((t) => t && typeof t.id === 'string' && isFinite(t.x) && isFinite(t.y) && ['home', 'away', 'puck'].includes(t.team)) && b.moves.every((m) => m && Array.isArray(m.points) && m.points.every((p) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])) && isFinite(m.step)) && Array.isArray(b.strokes);
+async function importData(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { d = null; }
+  if (!d || d.app !== 'iceq' || !Array.isArray(d.games) || !Array.isArray(d.plays)) { toast('ICEQ 백업 파일이 아닙니다'); return; }
+  let n = 0;
+  for (const g of d.games) {
+    if (!g || typeof g.id !== 'string' || !Array.isArray(g.clips)) continue; const old = games.find((x) => x.id === g.id); if (old && old.updatedAt >= g.updatedAt) continue;
+    const c = { id: g.id, name: String(g.name || '경기'), date: /^\d{4}-\d\d-\d\d$/.test(g.date) ? g.date : today(), link: String(g.link || ''), video: parseVideo(g.video || ''), createdAt: String(g.createdAt || ''), delay: +g.delay || 20, shift: +g.shift || 0, board: okBoard(g.board) ? g.board : null, updatedAt: +g.updatedAt || 0, clips: g.clips.filter((x) => x && typeof x.id === 'string' && isFinite(x.start) && isFinite(x.end)).map((x) => ({ ...x, tag: String(x.tag), board: okBoard(x.board) ? x.board : undefined, ...(x.f ? { f: String(x.f) } : {}) })), fshift: Object.fromEntries(Object.entries(g.fshift || {}).filter(([, v]) => isFinite(v)).map(([a, v]) => [a, +v])), inks: (Array.isArray(g.inks) ? g.inks : []).filter((x) => x && isFinite(x.t) && Array.isArray(x.s)).map((x) => ({ id: String(x.id), f: String(x.f), t: +x.t, s: x.s.filter((q) => q && ['free', 'arrow', 'dash', 'circle', 'ring'].includes(q.line) && /^#[0-9a-f]{6}$/i.test(q.color) && Array.isArray(q.points) && q.points.length && q.points.every((z) => Array.isArray(z) && isFinite(z[0]) && isFinite(z[1]))) })) };
+    if (old) Object.assign(old, c); else games.push(c); await write('games', (s) => s.put(copy(c))); n++;
+  }
+  for (const p of d.plays) {
+    if (!p || typeof p.id !== 'string' || !okBoard(p.board)) continue; const old = plays.find((x) => x.id === p.id); if (old && old.updatedAt >= p.updatedAt) continue;
+    const c = { id: p.id, name: String(p.name || '작전'), gameID: p.gameID || null, board: p.board, updatedAt: +p.updatedAt || 0 }; if (old) Object.assign(old, c); else plays.push(c); await write('plays', (s) => s.put(copy(c))); n++;
+  }
+  renderHome(); toast(n ? `${n}개를 불러왔습니다` : '이미 최신 상태입니다');
+}
+
+// ---------- 작전판 ----------
+const FACE = [['5:5', '중앙 페이스오프'], ...['공격 페이스오프 왼쪽', '공격 페이스오프 오른쪽', '중립(공격 쪽) 왼쪽', '중립(공격 쪽) 오른쪽', '중립(수비 쪽) 왼쪽', '중립(수비 쪽) 오른쪽', '수비 페이스오프 왼쪽', '수비 페이스오프 오른쪽'].map((x) => [x, x])];
+const SITS = [['우리 공격', '우리 공격'], ['우리 수비', '우리 수비'], ['파워플레이 5:4', '파워플레이'], ['페널티킬 4:5', '페널티킬'], ['5:3', '5:3'], ['3:5', '3:5']];
+const isFace = (s) => FACE.some((f) => f[0] === s), sitTitle = (s) => ([...FACE, ...SITS].find((f) => f[0] === s) || [s, s])[1];
+const mirror = (l) => l.map((t) => ({ ...t, x: 60 - t.x, y: 30 - t.y })), mirrorP = (l) => l.map(([x, y]) => [60 - x, 30 - y]);
+const SWAP = { LW: 'RW', RW: 'LW', LD: 'RD', RD: 'LD' };
+function preset(name) {
+  const mk = (key, a, other) => PRESET[key].map(([t, label, x, y]) => ({ id: uid(), team: t === 'p' ? 'puck' : (t === 'a') === (a === 'home') ? 'home' : 'away', label: other ? SWAP[label] || label : label, x, y: other ? 30 - y : y }));
+  const M = { '5:5': () => mk('even', 'home'), '공격 페이스오프 왼쪽': () => mk('zone', 'home'), '공격 페이스오프 오른쪽': () => mk('zone', 'home', 1), '중립(공격 쪽) 왼쪽': () => mk('neutral', 'home'), '중립(공격 쪽) 오른쪽': () => mk('neutral', 'home', 1), '중립(수비 쪽) 왼쪽': () => mirror(mk('neutral', 'away', 1)), '중립(수비 쪽) 오른쪽': () => mirror(mk('neutral', 'away')), '수비 페이스오프 왼쪽': () => mirror(mk('zone', 'away', 1)), '수비 페이스오프 오른쪽': () => mirror(mk('zone', 'away')), '우리 공격': () => mk('five', 'home'), '우리 수비': () => mirror(mk('five', 'away')), '파워플레이 5:4': () => mk('pp', 'home'), '페널티킬 4:5': () => mirror(mk('pp', 'away')), '5:3': () => mk('p53', 'home'), '3:5': () => mirror(mk('p53', 'away')) };
+  return (M[name] || M['우리 공격'])();
+}
+const B = { tokens: [], moves: [], strokes: [], situation: '우리 공격', flipped: false, win: true, auto: true, mode: 'players', step: 1, tl: null, time: null, playing: false, full: false, sel: null, kind: 'skate', line: 'arrow', pen: '#111111', draft: null, drag: null, ctx: null, opened: '' };
+const LABELS = ['C', 'LW', 'RW', 'LD', 'RD', 'G', '+1'], flight = (k) => k === 'pass' || k === 'shot', KIND = { skate: '이동', dribble: '드리블', pass: '패스', shot: '슛' };
+const snap = () => copy({ tokens: B.tokens, moves: B.moves, strokes: B.strokes, situation: B.situation, flipped: B.flipped, win: B.win, auto: B.auto });
+function applyBoard(s) { stop(); s = copy(s); Object.assign(B, { tokens: s.tokens, moves: s.moves, strokes: s.strokes || [], situation: s.situation || '우리 공격', flipped: !!s.flipped, win: s.win !== false, auto: s.auto !== false, sel: null, step: 1, mode: 'players' }); rebuild(); }
+function loadSit(s) { stop(); const d = set.defaults[s]; Object.assign(B, { situation: s, tokens: d ? copy(d.tokens) : preset(s), moves: d ? copy(d.moves) : [], strokes: [], sel: null, step: 1 }); if (B.flipped) flipAll(); rebuild(); renderBoard(); }
+function flipAll() { B.tokens = mirror(B.tokens); B.moves = B.moves.map((m) => ({ ...m, points: mirrorP(m.points) })); B.strokes = B.strokes.map((s) => ({ ...s, points: mirrorP(s.points) })); }
+function rebuild() { try { B.tl = JSON.parse(simulate(JSON.stringify({ tokens: B.tokens, moves: B.moves, auto: B.auto, flipped: B.flipped, winner: isFace(B.situation) ? (B.win ? 'home' : 'away') : undefined }))); } catch (e) { B.tl = null; console.error(e); } }
+const tidx = (s) => Math.min(Math.max(0, s - 1), B.tl.starts.length - 1);
+const at = (f) => { const v = B.tl && B.tl.frames[f]; return v && v.length === B.tokens.length * 2 ? B.tokens.map((_, i) => [v[i * 2], v[i * 2 + 1]]) : null; };
+const base = () => B.tokens.map((t) => [t.x, t.y]), stage = (s) => (B.tl ? at(B.tl.starts[tidx(s)]) : null) || base();
+function spots() {
+  if (B.time !== null) { const e = B.time * 30, f = Math.floor(e), a = at(f), b = at(f + 1); if (!a) return base(); return b ? a.map((p, i) => [p[0] + (b[i][0] - p[0]) * (e - f), p[1] + (b[i][1] - p[1]) * (e - f)]) : a; }
+  return B.mode === 'players' ? base() : stage(B.step);
+}
+const lastStep = () => Math.max(0, ...B.moves.map((m) => m.step)), hasPuck = (id) => !!B.tl && B.tl.owners[tidx(B.step)] === id, dur = () => (B.tl ? (B.tl.frames.length - 1) / 30 : 0);
+const canNext = () => B.step < 12 && B.step <= Math.max(lastStep(), B.tl ? B.tl.starts.length - 1 : 0);
+const shown = () => { if (B.time === null || !B.tl) return B.step; return Math.min(Math.max(1, B.tl.starts.filter((s) => s / 30 <= B.time).length), Math.max(1, B.tl.starts.length - 1)); };
+function near(p, players) { let best = 2.8, hit = null; spots().forEach((s, i) => { if (players && B.tokens[i].team === 'puck') return; const d = Math.hypot(s[0] - p[0], s[1] - p[1]); if (d < best) { best = d; hit = B.tokens[i].id; } }); return hit; }
+let noteTimer; function note(t) { $('bnote').textContent = t; $('bnote').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => { $('bnote').hidden = true; }, 2600); }
+function addMove(kind, id, pts) {
+  const me = B.tokens.find((t) => t.id === id), end = pts[pts.length - 1]; if (!me) return; if (kind === 'skate' && hasPuck(id)) kind = 'dribble';
+  const m = { id: uid(), tokenID: id, kind, step: B.step, points: pts };
+  B.moves = B.moves.filter((x) => x.step !== B.step || (flight(kind) ? !flight(x.kind) : x.tokenID !== id || flight(x.kind)));
+  if (kind === 'pass') { const a = stage(B.step), b = B.step <= lastStep() ? stage(B.step + 1) : a; let best = 4; B.tokens.forEach((t, i) => { if (t.team !== me.team || t.id === id) return; const d = Math.min(Math.hypot(a[i][0] - end[0], a[i][1] - end[1]), Math.hypot(b[i][0] - end[0], b[i][1] - end[1])); if (d < best) { best = d; m.receiverID = t.id; } }); }
+  if (kind === 'shot') for (const x of [4, 56]) if (Math.hypot(end[0] - x, end[1] - 15) < 5) m.points = [pts[0], [x, 15]];
+  B.moves.push(m); rebuild();
+}
+function shiftMove(id, d) {
+  const m = B.moves.find((x) => x.id === id), to = m.step + d; if (to < 1 || to > 12) return;
+  for (const o of B.moves) if (o !== m && o.step === to && ((flight(m.kind) && flight(o.kind)) || (o.tokenID === m.tokenID && !flight(m.kind) && !flight(o.kind)))) o.step = m.step;
+  m.step = to; stop(); rebuild(); renderBoard();
+}
+const moveName = (m) => { const t = B.tokens.find((x) => x.id === m.tokenID) || {}, r = B.tokens.find((x) => x.id === m.receiverID); return `${m.step}. ${t.team === 'away' ? '상대 ' : ''}${t.label || ''} ${KIND[m.kind]}${r ? '→' + r.label : ''}`; };
+function stop() { B.playing = false; B.time = null; }
+let last = 0;
+function play() {
+  if (B.playing) { B.playing = false; renderBoard(); return; } rebuild();
+  if (dur() <= 0) { note("'움직임'을 눌러 선수에서 시작하는 선을 먼저 그려주세요"); return; }
+  B.sel = null; if (B.time === null || B.time >= dur()) B.time = 0; B.playing = true; last = performance.now(); renderBoard(); requestAnimationFrame(frame);
+}
+function frame(now) {
+  if (!B.playing) return; const s = shown(); B.time = Math.min(dur(), B.time + Math.min(0.1, Math.max(0, now - last) / 1000) * (B.full ? 1 : 0.5)); last = now;
+  if (B.time >= dur()) B.playing = false; draw(); if (!B.playing || s !== shown()) renderBoard(); if (B.playing) requestAnimationFrame(frame);
+}
+const tabs = (items, on, a) => `<div class="tabs">${items.map(([v, t]) => `<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${v === on}">${esc(t)}</button>`).join('')}</div>`;
+const bt = (a, t, o = {}) => `<button class="btn ${o.c || 'p'}" data-a="${a}" ${o.v !== undefined ? `data-v="${o.v}"` : ''} ${o.off ? 'disabled' : ''} ${o.l ? `aria-label="${o.l}"` : ''}>${o.i ? ic(o.i) : ''}${t}</button>`;
+function renderBoard() {
+  const face = isFace(B.situation), cx = B.ctx || {};
+  $('fo').innerHTML = `<option value="" ${face ? '' : 'selected'}>페이스오프</option>` + FACE.map(([v, t]) => `<option value="${esc(v)}" ${v === B.situation ? 'selected' : ''}>${esc(t)}</option>`).join(''); $('fo').className = face ? 'on' : '';
+  $('sits').innerHTML = SITS.map(([v, t]) => `<button data-a="sit" data-v="${esc(v)}" aria-pressed="${v === B.situation}">${esc(t)}</button>`).join('');
+  const ch = $('bchip'); ch.hidden = !cx.title; if (cx.title) { ch.textContent = cx.title; ch.style.cssText = `background:${cx.bg || '#1D4964'};color:${cx.fg || '#F4FAFD'};max-width:220px;overflow:hidden;text-overflow:ellipsis`; }
+  const t = [tabs([['players', '선수'], ['moves', '움직임'], ['draw', '그리기']], B.mode, 'mode')], cnt = (k) => B.tokens.filter((x) => x.team === k).length;
+  if (B.mode === 'players') t.push(bt('add', '우리 선수', { i: 'plus', v: 'home', c: 'blue', off: cnt('home') >= 7 }), bt('add', '상대 선수', { i: 'plus', v: 'away', c: 'red', off: cnt('away') >= 7 }), bt('add', '퍽', { i: 'plus', v: 'puck', off: cnt('puck') >= 1 }), bt('deltoken', '선택 삭제', { i: 'trash', off: !B.sel }));
+  if (B.mode === 'moves') t.push(tabs(Object.entries(KIND), B.kind, 'kind'), '<span class="sp"></span>', bt('step', '', { i: 'prev', v: -1, l: '이전 단계', off: B.step <= 1 }), `<b style="font-size:20px">${shown()}단계</b>`, bt('step', '', { i: 'next', v: 1, l: '다음 단계', off: !canNext() }), '<span class="sp"></span>', bt('undomove', '취소', { i: 'undo', off: !B.moves.length }), bt('clearmoves', '모두 지우기', { off: !B.moves.length }));
+  if (B.mode === 'draw') t.push(tabs([['arrow', '화살표'], ['dash', '점선'], ['free', '자유선']], B.line, 'line'), ...[['#111111', '검정'], ['#D4363C', '빨강'], ['#1A73AC', '파랑']].map(([c, n]) => `<button class="pen" data-a="pen" data-v="${c}" aria-label="${n}" aria-pressed="${B.pen === c}"><i style="background:${c}"></i></button>`), '<span class="sp"></span>', bt('undodraw', '취소', { i: 'undo', off: !B.strokes.length }), bt('cleardraw', '그림 지우기', { off: !B.strokes.length }));
+  $('tools').innerHTML = t.join('');
+  $('plays').innerHTML = `<button class="btn ice" style="min-width:150px;font-size:20px" data-a="bplay">${B.playing ? ic('pause') + '멈춤' : ic('play') + '재생'}</button>${bt('rewind', '처음으로', { i: 'back' })}${tabs([['0', '느리게'], ['1', '실제 속도']], B.full ? '1' : '0', 'speed')}<button class="btn p" data-a="auto" aria-pressed="${B.auto}" style="${B.auto ? 'color:var(--ice);box-shadow:inset 0 0 0 2px var(--ice)' : 'color:var(--muted)'}">상대 자동 ${B.auto ? '켬' : '끔'}</button>${bt('flip', '좌우 반전')}${face ? `<button class="btn ${B.win ? 'blue' : 'red'}" data-a="win">${B.win ? '우리 승' : '상대 승'}</button>` : ''}${[...B.moves].sort((a, b) => a.step - b.step).map((m) => `<button class="mv${m.step === shown() ? ' on' : ''}" data-a="movemenu" data-id="${esc(m.id)}">${esc(moveName(m))}</button>`).join('')}`;
+  draw();
+}
+
+// 그리기
+const US = '#1A73AC', THEM = '#C8232C', cv = $('rink');
+function drawGem(c, x, y, h) { const k = h / 138.1; for (const [col, pts] of GEM) { c.beginPath(); pts.split(' ').forEach((p, i) => { const [a, b] = p.split(','); c[i ? 'lineTo' : 'moveTo'](x + a * k, y + b * k); }); c.closePath(); c.fillStyle = col; c.fill(); } }
+function drawRink(c, k, logo) {
+  const R = '#DD8085', BL = '#6FA9D2', ice = '#F8FCFE', line = (x, i, col, w) => { c.beginPath(); c.moveTo(x * k, i * k); c.lineTo(x * k, (30 - i) * k); c.strokeStyle = col; c.lineWidth = w * k; c.stroke(); };
+  const circ = (x, y, r) => { c.beginPath(); c.arc(x * k, y * k, r * k, 0, 7); }, rr = () => { const r = 8.5 * k, w = 60 * k, h = 30 * k, o = 0.08 * k; c.beginPath(); c.moveTo(r, o); c.arcTo(w - o, o, w - o, h, r); c.arcTo(w - o, h - o, o, h - o, r); c.arcTo(o, h - o, o, o, r); c.arcTo(o, o, w, o, r); c.closePath(); };
+  c.clearRect(0, 0, 60 * k, 30 * k); rr(); c.fillStyle = ice; c.fill(); c.save(); c.clip();
+  line(30, 0, R, 0.32); line(22.86, 0, BL, 0.32); line(37.14, 0, BL, 0.32); line(4, 1.3, R, 0.12); line(56, 1.3, R, 0.12); c.restore();
+  circ(30, 15, 4.7); c.fillStyle = ice; c.fill(); c.strokeStyle = BL; c.lineWidth = 0.13 * k; c.stroke();
+  if (logo) { c.globalAlpha = 0.32; const h = 7.4, w = h * 119.6 / 138.1; drawGem(c, (30 - w / 2) * k, (15 - h / 2) * k, h * k); c.globalAlpha = 1; }
+  for (const y of [8, 22]) { for (const x of [10, 50]) { circ(x, y, 4.5); c.strokeStyle = R; c.lineWidth = 0.12 * k; c.stroke(); circ(x, y, 0.3); c.fillStyle = R; c.fill(); } for (const x of [24.36, 35.64]) { circ(x, y, 0.3); c.fillStyle = R; c.fill(); } }
+  for (const l of [1, 0]) { c.beginPath(); c.arc((l ? 4 : 56) * k, 15 * k, 1.8 * k, l ? -Math.PI / 2 : Math.PI / 2, l ? Math.PI / 2 : Math.PI * 1.5); c.closePath(); c.fillStyle = '#CDE6F3'; c.fill(); c.strokeStyle = '#D4363C'; c.lineWidth = 0.14 * k; c.strokeRect((l ? 2.9 : 56) * k, 14.085 * k, 1.1 * k, 1.83 * k); }
+  rr(); c.strokeStyle = '#9DB7C6'; c.lineWidth = 0.16 * k; c.stroke();
+}
+function path(c, pts, k) { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); if (pts.length === 1) c.lineTo(pts[0][0] * k + 0.1, pts[0][1] * k); }
+function head(c, pts, k, w) { const e = pts[pts.length - 1]; let f = null; for (let i = pts.length - 1; i >= 0 && !f; i--) if (Math.hypot(pts[i][0] - e[0], pts[i][1] - e[1]) > 1) f = pts[i]; if (!f) return; const a = Math.atan2(e[1] - f[1], e[0] - f[0]), q = (d) => [e[0] - 1.5 * Math.cos(a + d), e[1] - 1.5 * Math.sin(a + d)]; path(c, [q(-0.5), e, q(0.5)], k); c.setLineDash([]); c.lineWidth = w * k; c.stroke(); }
+function wavy(pts) { const out = [pts[0]]; let L = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], d = Math.hypot(bx - ax, by - ay); if (!d) continue; const ux = (bx - ax) / d, uy = (by - ay) / d, n = Math.max(1, Math.ceil(d / 0.2)); for (let j = 1; j <= n; j++) { const s = d * j / n, w = Math.sin((L + s) * 4) * 0.35; out.push([ax + ux * s - uy * w, ay + uy * s + ux * w]); } L += d; } out.push(pts[pts.length - 1]); return out; }
+function drawMove(c, k, kind, pts, col, step, al) {
+  if (pts.length < 2) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; path(c, kind === 'dribble' ? wavy(pts) : pts, k); c.lineWidth = (kind === 'shot' ? 0.5 : 0.28) * k; c.setLineDash(kind === 'pass' ? [0.75 * k, 0.65 * k] : []); c.stroke(); head(c, pts, k, 0.32);
+  if (step) { const m = pts.length > 2 ? pts[pts.length >> 1] : [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2]; c.beginPath(); c.arc(m[0] * k, m[1] * k, 0.95 * k, 0, 7); c.fillStyle = '#FFD45E'; c.fill(); label(c, step, m, k, 1.2, '#2A1800'); } c.restore();
+}
+function label(c, t, p, k, s, col) { c.fillStyle = col; c.font = `800 ${s * k}px -apple-system,"Noto Sans KR",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, p[0] * k, p[1] * k + s * k * 0.04); }
+function drawStroke(c, k, s) { c.save(); c.strokeStyle = s.color; c.lineCap = c.lineJoin = 'round'; path(c, s.points, k); c.lineWidth = 0.32 * k; c.setLineDash(s.line === 'dash' ? [0.75 * k, 0.65 * k] : []); c.stroke(); if (s.line !== 'free') head(c, s.points, k, 0.32); c.restore(); }
+function drawTokens(c, k, tokens, sp, sel) { for (const pk of [0, 1]) tokens.forEach((t, i) => { if ((t.team === 'puck') !== !!pk) return; const [x, y] = sp[i], r = pk ? 0.6 : 1.3; c.beginPath(); c.arc(x * k, y * k, r * k, 0, 7); c.fillStyle = pk ? '#0A1722' : t.team === 'home' ? US : THEM; c.fill(); if (t.id === sel) { c.beginPath(); c.arc(x * k, y * k, (r + 0.35) * k, 0, 7); c.strokeStyle = '#F2A63B'; c.lineWidth = 0.3 * k; c.stroke(); } if (t.label) label(c, t.label, [x, y], k, 1.15, '#fff'); }); }
+const colorOf = (tokens, id) => ((tokens.find((t) => t.id === id) || {}).team === 'away' ? THEM : US);
+function draw() {
+  if ($('board').hidden) return; const w = cv.clientWidth, d = Math.min(3, window.devicePixelRatio || 1), W = Math.round(w * d); if (!W) return; if (cv.width !== W) { cv.width = W; cv.height = Math.round(W / 2); }
+  const c = cv.getContext('2d'), k = W / 60; drawRink(c, k, true);
+  for (const m of B.moves) { const p = B.tl && B.tl.paths[m.id]; drawMove(c, k, m.kind, p && p.length > 1 ? p : m.points, colorOf(B.tokens, m.tokenID), m.step, B.mode === 'moves' && B.time === null && m.step === B.step ? 1 : 0.3); }
+  B.strokes.forEach((s) => drawStroke(c, k, s)); if (B.draft && B.draft.length > 1) drawMove(c, k, B.kind, B.draft, colorOf(B.tokens, B.drag), 0, 1);
+  drawTokens(c, k, B.tokens, spots(), B.drag || B.sel);
+}
+function drawMini(el, b) { const c = el.getContext('2d'), k = el.width / 60; drawRink(c, k, false); b.moves.forEach((m) => drawMove(c, k, m.kind, m.points, colorOf(b.tokens, m.tokenID), 0, 0.8)); b.strokes.forEach((s) => drawStroke(c, k, s)); c.save(); drawTokens(c, k, b.tokens.map((t) => ({ ...t, label: '' })), b.tokens.map((t) => [t.x, t.y])); c.restore(); }
+new ResizeObserver(() => draw()).observe(cv);
+
+// 손가락, 펜
+let pid = null;
+const pt = (e) => { const r = cv.getBoundingClientRect(); return [Math.min(59.4, Math.max(0.6, (e.clientX - r.left) / r.width * 60)), Math.min(29.4, Math.max(0.6, (e.clientY - r.top) / r.height * 30))]; };
+cv.addEventListener('pointerdown', (e) => {
+  if (pid !== null || e.button > 0) return; e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (x) { /* 무시 */ } const p = pt(e); B.draft = null; B.drag = null;
+  if (B.mode === 'draw') { B.strokes.push({ line: B.line, color: B.pen, points: [p] }); draw(); return; }
+  if (B.time !== null) { stop(); pid = null; renderBoard(); return; }
+  const hit = near(p, B.mode === 'moves');
+  if (B.mode === 'players') { B.sel = B.drag = hit; renderBoard(); return; }
+  if (!hit) return; if (flight(B.kind) && !hasPuck(hit)) { note('이 단계에서 퍽을 가진 선수부터 그려주세요'); return; } B.drag = hit; B.draft = [p]; draw();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== pid) return; const all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of all.length ? all : [e]) {
+    const p = pt(q);
+    if (B.mode === 'draw') { const s = B.strokes[B.strokes.length - 1]; if (!s) return; if (s.line === 'dash') s.points = [s.points[0], p]; else s.points.push(p); } else if (B.drag && B.mode === 'players') { const t = B.tokens.find((x) => x.id === B.drag); t.x = Math.min(59, Math.max(1, p[0])); t.y = Math.min(29, Math.max(1, p[1])); } else if (B.draft) { const l = B.draft[B.draft.length - 1]; if (flight(B.kind)) B.draft = [B.draft[0], p]; else if (Math.hypot(l[0] - p[0], l[1] - p[1]) > 0.15) B.draft.push(p); }
+  } draw();
+});
+function up(e) {
+  if (e.pointerId !== pid) return; pid = null; const r = (n) => Math.round(n * 100) / 100;
+  if (B.draft && e.type === 'pointerup') { const a = B.draft[0], z = B.draft[B.draft.length - 1]; if (B.draft.length > 2 || Math.hypot(a[0] - z[0], a[1] - z[1]) > 1) addMove(B.kind, B.drag, B.draft.map((p) => [r(p[0]), r(p[1])])); } else if (B.mode === 'draw') { const s = B.strokes[B.strokes.length - 1]; if (s) s.points = s.points.map((p) => [r(p[0]), r(p[1])]); } else if (B.drag) rebuild();
+  B.draft = null; B.drag = null; keep(); renderBoard();
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+// 작전판 열고 닫기. ctx.put(상태)로 바뀐 내용을 저장합니다.
+function openBoard(ctx, saved, start) { B.ctx = ctx; if (saved) applyBoard(saved); else { B.flipped = false; B.win = true; B.auto = true; B.mode = 'players'; loadSit(start || '우리 공격'); } B.opened = JSON.stringify(snap()); show('board'); renderBoard(); }
+function keep() { if (!B.ctx) return; const s = JSON.stringify(snap()); if (s === B.opened) return; B.opened = s; B.ctx.put(JSON.parse(s)); }
+function closeBoard() { stop(); keep(); const c = B.ctx; B.ctx = null; $('bnote').hidden = true; show(c.back); if (c.back === 'bench') { renderClips(); resumeNow(); } }
+function boardFromGame() {
+  pauseFor(); const c = active && clipBy(active), g = game;
+  if (c) { const t = tagOf(c.tag); openBoard({ back: 'bench', title: tagName(c.tag), bg: t[2], fg: t[3], put: (s) => { c.board = s; saveGame(g); } }, c.board, t[4]); } else openBoard({ back: 'bench', title: g.name, put: (s) => { g.board = s; saveGame(g); } }, g.board);
+}
+function saveBox() {
+  ask(`<form id="sf"><h2>작전 저장</h2><label class="f">작전 이름<input type="text" id="sn" required maxlength="40" placeholder="예: PP 1번" value=""></label><b>어디에 저장할까요?</b><label class="opt"><input type="radio" name="w" value="all" ${game ? '' : 'checked'}>공통 (모든 경기에서 사용)</label>${game ? `<label class="opt"><input type="radio" name="w" value="game" checked>이 경기: ${esc(game.name)}</label>` : ''}<label class="opt"><input type="checkbox" id="sd">'${esc(sitTitle(B.situation))}' 버튼의 기본 배치로도 사용</label><div class="row"><button type="button" class="btn" style="flex:1" data-a="dclose">취소</button><button class="btn ice" style="flex:2">저장</button></div></form>`, () => {
+    $('sf').onsubmit = (e) => {
+      e.preventDefault(); const name = $('sn').value.trim(); if (!name) return; const gid = game && $('sf').elements.w.value === 'game' ? game.id : null, s = snap();
+      const put = (p) => { savePlay(p); if ($('sd') && $('sd').checked) { set.defaults[B.situation] = { tokens: B.flipped ? mirror(s.tokens) : s.tokens, moves: B.flipped ? s.moves.map((m) => ({ ...m, points: mirrorP(m.points) })) : s.moves }; saveSet(); } closeDlg(); toast(`'${name}' 저장됨`); };
+      const same = plays.find((p) => p.name === name && (p.gameID || null) === gid);
+      if (same && !$('sf').dataset.ok) { $('sf').dataset.ok = 1; const q = document.createElement('p'); q.style.color = 'var(--wait)'; q.textContent = '같은 이름의 작전이 있습니다. 한 번 더 누르면 덮어씁니다.'; $('sf').insertBefore(q, $('sf').lastElementChild); return; }
+      if (same) { same.board = s; put(same); } else { const p = { id: uid(), name, gameID: gid, board: s }; plays.push(p); put(p); }
+    };
+  });
+}
+function loadBox() {
+  const row = (p) => `<div class="pick"><button class="go" data-a="useplay" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><div class="muted small">${esc(sitTitle(p.board.situation))}, ${esc(playPlace(p))}</div></button></div>`, by = (a, b) => b.updatedAt - a.updatedAt;
+  const mine = game ? plays.filter((p) => p.gameID === game.id).sort(by) : [], common = plays.filter((p) => !p.gameID).sort(by), rest = plays.filter((p) => p.gameID && (!game || p.gameID !== game.id)).sort(by);
+  const part = (t, l) => (l.length ? `<b>${t}</b><div class="list">${l.map(row).join('')}</div>` : '');
+  ask(`<div class="g"><h2>작전 불러오기</h2>${plays.length ? part('이 경기', mine) + part('공통 작전', common) + part('다른 경기', rest) : '<p class="muted">저장한 작전이 없습니다.</p>'}${set.defaults[B.situation] ? `<button class="btn" data-a="resetdef">'${esc(sitTitle(B.situation))}'을 처음 배치로 되돌리기</button>` : ''}<button class="btn" data-a="dclose">닫기</button></div>`);
+}
+
+// ---------- 버튼 연결 ----------
+const A = {
+  dclose: closeDlg, tab: (e) => { tab = e.dataset.v; renderHome(); }, newgame: () => gameForm(null), home: leaveGame, setup: setupBox, editgame: () => gameForm(game),
+  opengame: (e) => openGame(games.find((g) => g.id === e.dataset.id)),
+  gamemenu: (e) => { const g = games.find((x) => x.id === e.dataset.id); ask(`<div class="g"><h2>${esc(g.name)}</h2><button class="btn" id="m1">이름, 날짜, 링크 바꾸기</button><button class="btn" id="m2">이 경기만 파일로 내보내기</button><button class="btn" id="m3" style="color:#FF9A9F">경기 삭제</button><button class="btn ice" data-a="dclose">닫기</button></div>`, () => { $('m1').onclick = () => gameForm(g); $('m2').onclick = () => { closeDlg(); exportData([g], plays.filter((p) => p.gameID === g.id), `ICEQ ${g.date} ${g.name}`); }; $('m3').onclick = () => confirmBox(`'${g.name}' 경기를 삭제할까요?`, '표시한 장면과 이 경기에 저장한 작전도 함께 지워지고 되돌릴 수 없습니다.', '삭제', () => { plays.filter((p) => p.gameID === g.id).forEach((p) => write('plays', (s) => s.delete(p.id))); plays = plays.filter((p) => p.gameID !== g.id); games = games.filter((x) => x !== g); write('games', (s) => s.delete(g.id)); renderHome(); }); }); },
+  playmenu: (e) => { const p = plays.find((x) => x.id === e.dataset.id); ask(`<form id="pf"><h2>작전 정보</h2><label class="f">작전 이름<input type="text" id="pn" required maxlength="40" value="${esc(p.name)}"></label><label class="f">저장 위치<select id="pg"><option value="">공통 작전</option>${games.map((g) => `<option value="${esc(g.id)}" ${g.id === p.gameID ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label><div class="row"><button type="button" class="btn" style="flex:1;color:#FF9A9F" id="pd">삭제</button><button class="btn ice" style="flex:2">저장</button></div></form>`, () => { $('pf').onsubmit = (x) => { x.preventDefault(); p.name = $('pn').value.trim() || p.name; p.gameID = $('pg').value || null; savePlay(p); closeDlg(); renderHome(); }; $('pd').onclick = () => confirmBox(`'${p.name}' 작전을 삭제할까요?`, '되돌릴 수 없습니다.', '삭제', () => { plays = plays.filter((x) => x !== p); write('plays', (s) => s.delete(p.id)); renderHome(); }); }); },
+  openplay: (e) => { const p = plays.find((x) => x.id === e.dataset.id); openBoard({ back: 'home', title: p.name, put: (s) => { p.board = s; savePlay(p); } }, p.board); },
+  freeboard: () => openBoard({ back: 'home', put: (s) => { set.draft = s; saveSet(); } }, set.draft),
+  backup: () => ask(`<div class="g"><h2>백업</h2><p class="muted">경기와 작전은 이 기기의 브라우저에만 저장됩니다. 브라우저 기록을 지우면 사라지니 경기 후에 파일로 보관하세요.</p><button class="btn ice" data-a="export">전체를 파일로 내보내기</button><button class="btn" data-a="import">백업 파일 불러오기</button><button class="btn" data-a="dclose">닫기</button></div>`),
+  export: () => { closeDlg(); exportData(games, plays, `ICEQ 전체 백업 ${today()}`); }, import: () => { closeDlg(); $('file').click(); },
+  big: () => { $('toast').hidden = true; $('bench').classList.add('big'); ui(); }, small: () => { $('bench').classList.remove('big'); ui(); },
+  back: (e) => { if (!ready()) return; P.loop = null; active = null; seek(P.yt.getCurrentTime() - +e.dataset.v); renderClips(); }, toggle: () => { if (P.frozen) { unfreeze(true); return; } if (P.ready) P.playing ? P.yt.pauseVideo() : P.yt.playVideo(); }, slow: () => setSlow(!P.slow), live: goLive,
+  mark: (e) => mark(e.dataset.v), clip: (e) => playClip(clipBy(e.closest('.clip').dataset.id)), star: (e) => { const c = clipBy(e.closest('.clip').dataset.id); c.star = !c.star; saveGame(game); renderClips(); },
+  cliptag: (e) => { const c = clipBy(e.closest('.clip').dataset.id); ask(`<div class="g"><h2>분류 바꾸기</h2><div class="names">${[...TAGS.map((t) => t[0]), ...MORE].map((k) => `<button class="btn" data-k="${esc(k)}" style="background:${tagOf(k)[2]};color:${tagOf(k)[3]}">${esc(tagName(k))}</button>`).join('')}</div>${canSync(c) ? '<button class="btn" style="color:var(--ice)" id="syn">지금 화면이 이 장면 (시간 맞추기)</button>' : ''}<button class="btn" data-a="dclose">취소</button></div>`, (d) => { if ($('syn')) $('syn').onclick = () => { closeDlg(); syncTo(c); }; $$('[data-k]', d).forEach((b) => { b.onclick = () => { c.tag = b.dataset.k; saveGame(game); closeDlg(); renderClips(); }; }); }); },
+  delclip: (e) => { const g = game, c = clipBy(e.closest('.clip').dataset.id), i = g.clips.indexOf(c); g.clips.splice(i, 1); if (active === c.id) goLive(); saveGame(g); renderClips(); toast('장면을 지웠습니다', '되돌리기', () => { g.clips.splice(i, 0, c); saveGame(g); renderClips(); }); },
+  clearclips: () => { if (game.clips.length) confirmBox('표시한 장면을 모두 삭제할까요?', '장면에 저장한 작전도 함께 지워집니다.', '모두 삭제', () => { if (active) goLive(); game.clips = []; saveGame(game); renderClips(); }); },
+  review: () => { const l = candidates(); if (l.length) { review = { ids: l.map((c) => c.id), i: 0 }; showReview(0); } }, rgo: (e) => showReview(review.i + +e.dataset.v), endreview: () => { review = null; goLive(); renderClips(); },
+  video: () => { if (P.file && game.video) { active = null; startPlayer(); renderClips(); renderMarks(); } else $('vfile').click(); }, mute: () => { P.video.muted = !P.video.muted; ui(); }, ink: startInk, inkdone: () => { endInk(); ui(); },
+  inktool: (e) => { I.line = e.dataset.v; renderInk(); }, inkpen: (e) => { I.color = e.dataset.v; renderInk(); }, inkundo: () => { I.k.s.pop(); keepInk(); renderInk(); }, inkclear: () => { const old = I.k.s; I.k.s = []; keepInk(); renderInk(); toast('그림을 지웠습니다', '되돌리기', () => { if (I.on) { I.k.s = old; keepInk(); renderInk(); } }); },
+  inkstep: (e) => { P.video.currentTime = Math.max(0, P.video.currentTime + +e.dataset.v / 30); I.k = findInk(P.video.currentTime + +e.dataset.v / 30) || { id: uid(), f: P.file, t: 0, s: [] }; renderInk(); }, inkphoto: inkPhoto,
+  openboard: boardFromGame, val: (e) => changeVal(e.dataset.k, +e.dataset.v),
+  measure: () => { closeDlg(); goLive(); measure = { t: 0 }; ui(); }, measuretap: () => { if (!measure.t) measure.t = Date.now(); else { game.delay = Math.min(120, Math.max(1, Math.round((Date.now() - measure.t) / 1000))); measure = null; saveGame(game); toast(`중계 지연 ${game.delay}초로 맞췄습니다`); } ui(); }, measurecancel: () => { measure = null; ui(); },
+  full: () => { closeDlg(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); },
+  sit: (e) => { loadSit(e.dataset.v); keep(); }, flip: () => { stop(); B.flipped = !B.flipped; flipAll(); rebuild(); keep(); renderBoard(); }, closeboard: closeBoard, saveplay: saveBox, loadplay: loadBox,
+  useplay: (e) => { const p = plays.find((x) => x.id === e.dataset.id); closeDlg(); applyBoard(p.board); keep(); renderBoard(); toast(`'${p.name}' 불러옴`); }, resetdef: () => { delete set.defaults[B.situation]; saveSet(); closeDlg(); loadSit(B.situation); keep(); },
+  mode: (e) => { if (e.dataset.v === 'draw') B.playing = false; else stop(); B.mode = e.dataset.v; B.sel = null; renderBoard(); }, kind: (e) => { B.kind = e.dataset.v; renderBoard(); }, line: (e) => { B.line = e.dataset.v; renderBoard(); }, pen: (e) => { B.pen = e.dataset.v; renderBoard(); },
+  add: (e) => { stop(); const k = e.dataset.v, used = B.tokens.filter((t) => t.team === k).map((t) => t.label); let x = k === 'puck' ? 30 : k === 'home' ? 25 : 35; const y = k === 'puck' ? 15 : 27; while (k !== 'puck' && x > 9 && x < 51 && B.tokens.some((t) => Math.hypot(t.x - x, t.y - y) < 3)) x += k === 'home' ? -3 : 3; const t = { id: uid(), team: k, label: k === 'puck' ? '' : LABELS.find((l) => !used.includes(l)) || '+1', x, y }; B.tokens.push(t); B.sel = t.id; rebuild(); keep(); renderBoard(); },
+  deltoken: () => { stop(); B.tokens = B.tokens.filter((t) => t.id !== B.sel); B.moves = B.moves.filter((m) => m.tokenID !== B.sel); B.moves.forEach((m) => { if (m.receiverID === B.sel) delete m.receiverID; }); B.sel = null; rebuild(); keep(); renderBoard(); },
+  step: (e) => { stop(); B.step = Math.max(1, B.step + +e.dataset.v); renderBoard(); }, undomove: () => { stop(); B.moves.pop(); B.step = Math.min(B.step, lastStep() + 1); rebuild(); keep(); renderBoard(); }, clearmoves: () => { const old = B.moves; stop(); B.moves = []; B.step = 1; rebuild(); keep(); renderBoard(); toast('움직임을 모두 지웠습니다', '되돌리기', () => { B.moves = old; rebuild(); keep(); renderBoard(); }); },
+  undodraw: () => { B.strokes.pop(); keep(); renderBoard(); }, cleardraw: () => { B.strokes = []; keep(); renderBoard(); }, bplay: play, rewind: () => { stop(); B.step = 1; renderBoard(); }, speed: (e) => { B.full = e.dataset.v === '1'; renderBoard(); },
+  auto: () => { stop(); B.auto = !B.auto; rebuild(); keep(); renderBoard(); }, win: () => { stop(); B.win = !B.win; rebuild(); keep(); renderBoard(); },
+  movemenu: (e) => { const m = B.moves.find((x) => x.id === e.dataset.id); ask(`<div class="g"><h2>${esc(moveName(m))}</h2><div class="row"><button class="btn" style="flex:1" id="u1">앞 순서로</button><button class="btn" style="flex:1" id="u2">뒤 순서로</button></div><button class="btn" id="u3" style="color:#FF9A9F">삭제</button><button class="btn ice" data-a="dclose">닫기</button></div>`, () => { $('u1').onclick = () => { closeDlg(); shiftMove(m.id, -1); keep(); }; $('u2').onclick = () => { closeDlg(); shiftMove(m.id, 1); keep(); }; $('u3').onclick = () => { closeDlg(); stop(); B.moves = B.moves.filter((x) => x !== m); rebuild(); keep(); renderBoard(); }; }); }
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b); });
+$('fo').onchange = (e) => { if (e.target.value) { loadSit(e.target.value); keep(); } else renderBoard(); };
+$('dlg').addEventListener('input', (e) => { const k = e.target.dataset.name; if (k) { set.names[k] = e.target.value; saveSet(); if (game) { renderMarks(); renderClips(); } } });
+$('vfile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && game) startFile(f); };
+$('seek').addEventListener('input', (e) => { P.drag = true; if (P.file) { P.loop = null; unfreeze(false); P.video.currentTime = +e.target.value; } });
+$('seek').addEventListener('change', () => { P.drag = false; if (active) { active = null; renderClips(); } });
+$('dlg').addEventListener('change', (e) => { if (e.target.id === 'fzset') { set.freeze = e.target.checked; saveSet(); } });
+$('file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importData(f); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); else if (B.ctx) keep(); });
+
+// ---------- 시작 ----------
+$$('[data-i]').forEach((b) => { const i = ic(b.dataset.i); if (b.dataset.after) b.insertAdjacentHTML('beforeend', i); else b.insertAdjacentHTML('afterbegin', i); });
+$$('.opt2').forEach((b) => { b.lastChild.replaceWith(Object.assign(document.createElement('span'), { textContent: b.textContent })); b.setAttribute('aria-label', b.textContent); });
+$('logo1').innerHTML = `<span class="row">${gemSVG(50)}${wordSVG(30)}</span>`; $('logo2').innerHTML = $('logo3').innerHTML = $('logo4').innerHTML = gemSVG(38); document.querySelector('[data-a=home]').innerHTML = ic('prev');
+(async () => {
+  try {
+    db = await openDB(); [games, plays] = await Promise.all([readAll('games'), readAll('plays')]);
+    const s = await new Promise((ok) => { const r = db.transaction('kv').objectStore('kv').get('set'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); if (s) set = { ...set, ...s };
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) { toast('이 브라우저에는 저장할 수 없습니다. 사생활 보호 모드를 끄세요'); }
+  show('home');
+})();
+</script>
+</body>
+</html>
