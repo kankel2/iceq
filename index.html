@@ -498,7 +498,7 @@ function confirmBox(title, note, yes, fn) {
 const TAGS = [['실점', '빙판에서 본 순간 누르기', '#D4363C', '#FFFFFF', '우리 수비'], ['찬스', '우리 공격 기회', '#68BDDF', '#06202E', '우리 공격'], ['수비 실수', '위치나 판단', '#F2A63B', '#2A1800', '우리 수비'], ['칭찬', '잘한 플레이', '#4CC08B', '#04241A', '우리 공격']];
 const MORE = ['득점', '파워플레이', '페널티킬', '브레이크아웃', '페이스오프'];
 const tagOf = (k) => TAGS.find((t) => t[0] === k) || [k, '', '#7D97A6', '#06202E', '우리 공격'];
-let games = [], plays = [], set = { before: 12, after: 3, delay: 20, names: {}, defaults: {}, auto: true, draft: null };
+let games = [], plays = [], set = { v: 2, before: 12, after: 3, delay: 1, names: {}, defaults: {}, auto: true, draft: null };
 const tagName = (k) => (set.names[k] || '').trim() || k;
 let db = null;
 const openDB = () => new Promise((ok, no) => { const r = indexedDB.open('iceq', 1); r.onupgradeneeded = () => { r.result.createObjectStore('games', { keyPath: 'id' }); r.result.createObjectStore('plays', { keyPath: 'id' }); r.result.createObjectStore('kv'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -785,7 +785,7 @@ async function importData(file) {
   let n = 0;
   for (const g of d.games) {
     if (!g || typeof g.id !== 'string' || !Array.isArray(g.clips)) continue; const old = games.find((x) => x.id === g.id); if (old && old.updatedAt >= g.updatedAt) continue;
-    const c = { id: g.id, name: String(g.name || '경기'), date: /^\d{4}-\d\d-\d\d$/.test(g.date) ? g.date : today(), link: String(g.link || ''), video: parseVideo(g.video || ''), createdAt: String(g.createdAt || ''), delay: +g.delay || 20, shift: +g.shift || 0, board: okBoard(g.board) ? g.board : null, updatedAt: +g.updatedAt || 0, clips: g.clips.filter((x) => x && typeof x.id === 'string' && isFinite(x.start) && isFinite(x.end)).map((x) => ({ ...x, tag: String(x.tag), board: okBoard(x.board) ? x.board : undefined, ...(x.f ? { f: String(x.f) } : {}) })), fshift: Object.fromEntries(Object.entries(g.fshift || {}).filter(([, v]) => isFinite(v)).map(([a, v]) => [a, +v])), inks: (Array.isArray(g.inks) ? g.inks : []).filter((x) => x && isFinite(x.t) && Array.isArray(x.s)).map((x) => ({ id: String(x.id), f: String(x.f), t: +x.t, s: x.s.filter((q) => q && ['free', 'arrow', 'dash', 'circle', 'ring'].includes(q.line) && /^#[0-9a-f]{6}$/i.test(q.color) && Array.isArray(q.points) && q.points.length && q.points.every((z) => Array.isArray(z) && isFinite(z[0]) && isFinite(z[1]))) })) };
+    const c = { id: g.id, name: String(g.name || '경기'), date: /^\d{4}-\d\d-\d\d$/.test(g.date) ? g.date : today(), link: String(g.link || ''), video: parseVideo(g.video || ''), createdAt: String(g.createdAt || ''), delay: +g.delay || 1, shift: +g.shift || 0, board: okBoard(g.board) ? g.board : null, updatedAt: +g.updatedAt || 0, clips: g.clips.filter((x) => x && typeof x.id === 'string' && isFinite(x.start) && isFinite(x.end)).map((x) => ({ ...x, tag: String(x.tag), board: okBoard(x.board) ? x.board : undefined, ...(x.f ? { f: String(x.f) } : {}) })), fshift: Object.fromEntries(Object.entries(g.fshift || {}).filter(([, v]) => isFinite(v)).map(([a, v]) => [a, +v])), inks: (Array.isArray(g.inks) ? g.inks : []).filter((x) => x && isFinite(x.t) && Array.isArray(x.s)).map((x) => ({ id: String(x.id), f: String(x.f), t: +x.t, s: x.s.filter((q) => q && ['free', 'arrow', 'dash', 'circle', 'ring'].includes(q.line) && /^#[0-9a-f]{6}$/i.test(q.color) && Array.isArray(q.points) && q.points.length && q.points.every((z) => Array.isArray(z) && isFinite(z[0]) && isFinite(z[1]))) })) };
     if (old) Object.assign(old, c); else games.push(c); await write('games', (s) => s.put(copy(c))); n++;
   }
   for (const p of d.plays) {
@@ -1001,7 +1001,7 @@ $('logo1').innerHTML = `<span class="row">${gemSVG(50)}${wordSVG(30)}</span>`; $
 (async () => {
   try {
     db = await openDB(); [games, plays] = await Promise.all([readAll('games'), readAll('plays')]);
-    const s = await new Promise((ok) => { const r = db.transaction('kv').objectStore('kv').get('set'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); if (s) set = { ...set, ...s };
+    const s = await new Promise((ok) => { const r = db.transaction('kv').objectStore('kv').get('set'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); if (s) { if (!s.v && s.delay === 20) s.delay = 1; set = { ...set, ...s, v: 2 }; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { toast('이 브라우저에는 저장할 수 없습니다. 사생활 보호 모드를 끄세요'); }
   show('home');
